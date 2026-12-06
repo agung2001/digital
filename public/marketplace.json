@@ -27,8 +27,8 @@
       "ranking": 2,
       "composition": {
         "image": 887,
-        "video": 357,
-        "text": 704,
+        "video": 359,
+        "text": 705,
         "application": 107
       },
       "stage": "Core Offer"
@@ -88,8 +88,8 @@
       "score": null,
       "composition": {
         "image": 1484,
-        "video": 96,
-        "text": 862,
+        "video": 97,
+        "text": 863,
         "application": 268
       },
       "stage": "Core Offer",
@@ -225,7 +225,7 @@
       "ranking": 16,
       "composition": {
         "image": 0,
-        "video": 4,
+        "video": 5,
         "text": 11,
         "application": 1
       },
@@ -706,8 +706,8 @@
       "ranking": null,
       "composition": {
         "image": 2,
-        "video": 23,
-        "text": 39,
+        "video": 24,
+        "text": 40,
         "application": 1
       },
       "stage": "Lead Magnet"
@@ -1031,8 +1031,8 @@
   ],
   "composition": {
     "image": 6907,
-    "video": 1304,
-    "text": 2731,
+    "video": 1307,
+    "text": 2733,
     "application": 2249
   }
 }
