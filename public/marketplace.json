@@ -27,8 +27,8 @@
       "ranking": 2,
       "composition": {
         "image": 887,
-        "video": 359,
-        "text": 705,
+        "video": 361,
+        "text": 707,
         "application": 107
       },
       "stage": "Core Offer"
@@ -706,8 +706,8 @@
       "ranking": null,
       "composition": {
         "image": 2,
-        "video": 24,
-        "text": 40,
+        "video": 26,
+        "text": 42,
         "application": 1
       },
       "stage": "Lead Magnet"
@@ -1031,8 +1031,8 @@
   ],
   "composition": {
     "image": 6907,
-    "video": 1307,
-    "text": 2733,
+    "video": 1309,
+    "text": 2735,
     "application": 2249
   }
 }
