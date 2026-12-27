@@ -27,7 +27,7 @@
       "ranking": 2,
       "composition": {
         "image": 887,
-        "video": 361,
+        "video": 362,
         "text": 707,
         "application": 107
       },
@@ -841,7 +841,7 @@
       "ranking": null,
       "composition": {
         "image": 0,
-        "video": 4,
+        "video": 5,
         "text": 15,
         "application": 1
       },
@@ -1031,7 +1031,7 @@
   ],
   "composition": {
     "image": 6907,
-    "video": 1309,
+    "video": 1310,
     "text": 2735,
     "application": 2249
   }
