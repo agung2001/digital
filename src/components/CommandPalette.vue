@@ -319,6 +319,14 @@ const clearQuery = () => {
 }
 
 const scrollToSection = (target: string) => {
+  // On the 404 view the homepage sections aren't mounted yet; navigate home
+  // first instead of scrolling to a selector that doesn't exist.
+  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
+  if (currentPath !== '/' && currentPath !== '/index.html') {
+    window.location.href = target === '#hero' ? '/' : `/${target}`
+    return
+  }
+
   const prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const behavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth'

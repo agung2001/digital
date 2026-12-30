@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import FloatingNav from '@/components/FloatingNav.vue'
 import Footer from '@/components/Footer.vue'
 import SectionGrid from '@/components/SectionGrid.vue'
@@ -7,9 +7,18 @@ import HeroSection from '@/components/HeroSection.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ProductsSection from '@/components/ProductsSection.vue'
 import CommandPalette from '@/components/CommandPalette.vue'
+import NotFound from '@/components/NotFound.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
 
 const { notification } = useMarketplace()
+
+// The site is a single-page app: only `/` (and the raw index) exists. Every
+// other pathname renders the 404 view instead of silently showing the homepage.
+const normalizePath = (pathname: string) => pathname.replace(/\/+$/, '') || '/'
+const isNotFound = computed(() => {
+  const path = normalizePath(window.location.pathname)
+  return path !== '/' && path !== '/index.html'
+})
 const notificationDismissed = ref(false)
 
 const isMounted = ref(false)
@@ -54,6 +63,13 @@ const typeText = () => {
 }
 
 onMounted(() => {
+  if (isNotFound.value) {
+    document.title = '404 — Halaman Tidak Ditemukan | Agung Sundoro Digital'
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
+    if (robots) robots.content = 'noindex, follow'
+    return
+  }
+
   mountTimeout = setTimeout(() => {
     isMounted.value = true
   }, 100)
@@ -87,18 +103,22 @@ onUnmounted(() => {
     <FloatingNav />
 
     <main class="relative z-10">
-      <HeroSection
-        :current-text="currentText"
-        :product-count="productCount"
-        :stats="stats"
-        :is-mounted="isMounted"
-      />
+      <NotFound v-if="isNotFound" />
 
-      <ProductsSection
-        :is-mounted="isMounted"
-        @update:product-count="productCount = $event"
-        @update:stats="stats = $event"
-      />
+      <template v-else>
+        <HeroSection
+          :current-text="currentText"
+          :product-count="productCount"
+          :stats="stats"
+          :is-mounted="isMounted"
+        />
+
+        <ProductsSection
+          :is-mounted="isMounted"
+          @update:product-count="productCount = $event"
+          @update:stats="stats = $event"
+        />
+      </template>
     </main>
 
     <div class="relative z-10 px-12">
