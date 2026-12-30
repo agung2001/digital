@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Directive } from 'vue'
 import AppIcon from './AppIcon.vue'
-import AnimatedNumber from './AnimatedNumber.vue'
 import VideoFacade from './VideoFacade.vue'
 import TheSvgIcon from './TheSvgIcon.vue'
 import Product from './Product.vue'
@@ -199,201 +198,56 @@ const vReveal: Directive<HTMLElement, number | undefined> = {
 // Hanya tool yang benar-benar dipakai di kurikulum Kreasi AI.
 const courseTools = ['chatgpt', 'gemini', 'claude', 'midjourney', 'obsidian', 'canva']
 
-const statsItems = [
-  {
-    value: 5,
-    suffix: '',
-    label: 'Modul Inti',
-    caption: 'Dari nol sampai prototyping',
-    icon: 'book-open',
-    tile: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
-  },
-  {
-    value: 211,
-    suffix: '',
-    label: 'Materi & Topik',
-    caption: 'Tersusun runtut di 5 modul',
-    icon: 'cubes',
-    tile: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
-  },
-  {
-    value: 7500,
-    suffix: '+',
-    label: 'Prompt Siap Pakai',
-    caption: 'Tinggal copas & edit',
-    icon: 'bolt',
-    tile: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  },
-  {
-    value: 6000,
-    suffix: '+',
-    label: 'Aset Visual',
-    caption: 'Contoh gambar high quality',
-    icon: 'image',
-    tile: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
-  },
-  {
-    value: 23,
-    suffix: '',
-    label: 'Modul Aset',
-    caption: 'Siap pakai, bukan cuma 1',
-    icon: 'box-open',
-    tile: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
-  },
-]
-
 const pillars = [
   {
     icon: 'bolt',
     tag: 'Modul 0–1',
-    title: 'Fondasi AI & Riset Model',
-    desc: 'Pahami AI Asset, AI Recap 2025, Digital Media, sampai cara bandingin model pakai LMArena, Artificial Analysis, dan HuggingFace. Plus bedah profesi & studi kasus nyata.',
+    title: 'Dasar-Dasar AI & Riset Model',
+    desc: 'Kenalan dulu dengan AI: apa itu AI, bagaimana cara kerjanya, dan bagaimana memilih model AI yang tepat. Kamu juga akan melihat contoh pekerjaan dan peluang dari AI.',
     tile: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
     badge: 'bg-teal-500/10 text-teal-700 dark:text-teal-300',
   },
   {
     icon: 'book-open',
     tag: 'Modul 2',
-    title: 'Generasi Teks Lengkap',
-    desc: 'Prompt Engineering dari dasar, teknik PET (CoT, Information Manipulation, Reverse Prompting), Prompting Framework, konten IG/X/YouTube, AI Chatbot, sampai AI Riset.',
+    title: 'Bikin Teks & Konten dengan AI',
+    desc: 'Belajar menulis perintah (prompt) yang jelas, membuat konten Instagram, X, dan YouTube, membuat chatbot, sampai melakukan riset dengan bantuan AI.',
     tile: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
     badge: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300',
   },
   {
     icon: 'image',
     tag: 'Modul 3',
-    title: 'Generasi Gambar Lengkap',
-    desc: 'Text-to-Image, JSON Prompting, Image Reference, Img-to-Img, Img-to-Text, Image Merging, 3.000+ gambar dari 300+ art style, AI Avatar & Virtual Influencer, plus anti AI Slop.',
+    title: 'Bikin Gambar & Visual dengan AI',
+    desc: 'Belajar membuat gambar dari teks, memakai gambar referensi, mengedit gambar, membuat 300+ gaya visual, AI avatar, sampai konten iklan dan fashion.',
     tile: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
     badge: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
   },
   {
     icon: 'cubes',
     tag: 'Modul 4',
-    title: 'Prototyping AI',
-    desc: 'Belajar AI Prototype Platform dan Google AI Studio buat nyetak prototipe produk atau layanan AI lo sendiri — dari ide jadi sesuatu yang bisa dicoba.',
+    title: 'Bikin Prototipe Produk AI',
+    desc: 'Belajar membuat prototipe aplikasi atau produk AI sederhana dengan Google AI Studio — dari ide menjadi sesuatu yang bisa langsung dicoba.',
     tile: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
     badge: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
   },
   {
     icon: 'box-open',
-    tag: 'The Vault',
-    title: 'Brankas Prompt Sultan',
-    desc: '7.500+ prompt siap copas dan 6.000+ contoh gambar high-quality. Kerja lo jadi 10x lebih cepet tanpa harus mulai dari nol tiap bikin konten.',
+    tag: 'Bonus Prompt',
+    title: 'Brankas Prompt & Contoh Gambar',
+    desc: 'Ada 7.500+ prompt siap pakai dan 6.000+ contoh gambar berkualitas. Kamu tinggal copy-paste dan edit — tidak perlu mulai dari nol setiap membuat konten.',
     tile: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
     badge: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
   },
   {
     icon: 'box',
-    tag: '23 Modul Aset',
-    title: 'Aset Tinggal Pakai',
-    desc: 'Poster makanan/minuman/properti, 6 jenis logo AI, 392 AI Avatar, 240+ outfit fashion, 217 Pahlawan 3D Pixar, 150.000+ stock photo, 50.000+ font, 60.000+ template logo, 500+ template Canva, sampai 1.000+ artwork 8K.',
+    tag: '23 Sub-Modul',
+    title: '23 Modul Aset Siap Pakai',
+    desc: 'Kreasi AI juga menyertakan 23 sub-modul aset secara gratis. Isinya mulai dari poster, logo, avatar AI, outfit fashion, karakter 3D, stock photo, font, template logo, template Canva, sampai artwork 8K.',
     tile: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
     badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
   },
 ]
-
-const curriculumModules = [
-  {
-    id: 0,
-    icon: 'bolt',
-    title: 'Pengenalan Kreasi AI',
-    subtitle: 'Fondasi AI, aset, tool custom & workspace',
-    files: '7 materi',
-    summary:
-      'Mulai dari nol: pahami cara kerja AI sebagai aset produksi, kenali tool custom, dan siapkan workspace belajar kamu biar rapi sejak hari pertama.',
-    topics: [
-      'AI Asset',
-      'Custom AI Tool',
-      'Workspace Maka',
-      'Obsidian Note',
-      'Groupy.id',
-      'Video & versi materi',
-    ],
-    accent: 'from-teal-500 to-cyan-500',
-  },
-  {
-    id: 1,
-    icon: 'search',
-    title: 'Pengantar AI & Riset Model',
-    subtitle: 'Lanskap AI 2025 sampai profesi & studi kasus',
-    files: '12 materi',
-    summary:
-      'Baca arah industri AI, bandingkan model terbaik, dan lihat bagaimana profesi kreatif memanfaatkannya di studi kasus nyata.',
-    topics: [
-      'AI Recap 2025',
-      'Digital Media',
-      'LMArena',
-      'Artificial Analysis',
-      'HuggingFace',
-      'Profesi AI',
-      'Blueprint 10 Juta Pertama',
-    ],
-    accent: 'from-cyan-500 to-blue-500',
-  },
-  {
-    id: 2,
-    icon: 'book-open',
-    title: 'Generasi Teks Lengkap',
-    subtitle: 'Prompt engineering, konten sosial, chatbot & riset',
-    files: '21 materi',
-    summary:
-      'Kuasai teknik menulis prompt yang terstruktur dan langsung pakai untuk konten Instagram, X, YouTube, chatbot, sampai riset.',
-    topics: [
-      'Prompt Engineering',
-      'PET: Chain-of-Thought',
-      'Information Manipulation',
-      'Reverse Prompting',
-      'Prompting Framework',
-      'IG · X · YouTube',
-      'AI Chatbot',
-      'NotebookLM',
-      'Recall.ai',
-      'Prompt Bank 5.000+',
-    ],
-    accent: 'from-blue-500 to-indigo-500',
-  },
-  {
-    id: 3,
-    icon: 'image',
-    title: 'Generasi Gambar Lengkap',
-    subtitle: 'Dari T2I sampai AI Avatar & anti AI Slop',
-    files: '169 materi',
-    summary:
-      'Eksplorasi 300+ art style dan alur lengkap bikin visual: dari text-to-image, referensi gambar, sampai avatar & virtual influencer yang konsisten.',
-    topics: [
-      'Text-to-Image',
-      'Image Prompt & JSON',
-      'Image Reference',
-      'Image Merging',
-      'Img-to-Img',
-      'Img-to-Text',
-      '300+ Art Style',
-      '3D Pixar · LEGO',
-      'Ads & Fashion',
-      'Thumbnail',
-      'AI Avatar',
-      'Anti AI Slop',
-    ],
-    accent: 'from-indigo-500 to-violet-500',
-  },
-  {
-    id: 4,
-    icon: 'cubes',
-    title: 'Intermediate: Prototyping AI',
-    subtitle: 'Bikin prototipe produk AI pakai Google AI Studio',
-    files: '2 materi',
-    summary:
-      'Naik level dari pemakai jadi pembuat: pelajari AI prototype platform dan Google AI Studio buat nyetak prototipe produk atau layanan AI lo sendiri.',
-    topics: ['AI Prototype Platform', 'Google AI Studio', 'Validasi ide', 'Prototipe produk AI'],
-    accent: 'from-violet-500 to-fuchsia-500',
-  },
-]
-
-const openModuleId = ref<number | null>(0)
-const toggleModule = (id: number) => {
-  openModuleId.value = openModuleId.value === id ? null : id
-}
 
 const assetCategories = [
   'Semua',
@@ -515,55 +369,6 @@ const goToAssetPage = (item: PaginationItem) => {
   nextTick(() => scrollToId('aset-grid'))
 }
 
-const benefits = [
-  {
-    icon: 'users',
-    title: 'Bimbingan intensif gue & tim',
-    desc: 'Nggak paham materi? Tinggal tanya. Error pas praktek? Kita beresin bareng, bukan lo sendirian di depan layar.',
-    tile: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
-    span: 'sm:col-span-2',
-  },
-  {
-    icon: 'bolt',
-    title: 'Kawalan sampai jalan',
-    desc: 'Lo bakal gue kawal sampai aset & konten AI pertama lo beneran jadi dan siap dipakai buat bisnis lo.',
-    tile: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
-    span: '',
-  },
-  {
-    icon: 'bullhorn',
-    title: 'Komunitas buat tanya & sharing',
-    desc: 'Tempat nanya apa aja tanpa malu, sharing progress, dan dapet bantuan langsung dari sesama member.',
-    tile: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-    span: '',
-  },
-  {
-    icon: 'rotate-right',
-    title: 'Update materi anti-basi',
-    desc: 'Trik, tools, dan prompt terbaru terus di-update biar lo gak ketinggalan tren AI.',
-    tile: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
-    span: '',
-  },
-  {
-    icon: 'box-open',
-    title: 'Semua bahan tinggal pakai',
-    desc: '7.500+ prompt, 6.000+ aset visual, dan 23 modul aset tinggal copas & edit — lo fokus eksekusi, bukan mulai dari nol.',
-    tile: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
-    span: '',
-  },
-]
-
-const valueBreakdown = [
-  { label: 'Modul 0 — Pengenalan Kreasi AI', value: 'Rp50.000' },
-  { label: 'Modul 1 — Pengantar AI & Riset Model', value: 'Rp85.000' },
-  { label: 'Modul 2 — Generasi Teks Lengkap', value: 'Rp150.000' },
-  { label: 'Modul 3 — Generasi Gambar Lengkap', value: 'Rp150.000' },
-  { label: 'Modul 4 — Intermediate: Prototyping AI', value: 'Rp50.000' },
-  { label: '23 Modul Aset Siap Pakai', value: 'Rp1.308.000' },
-]
-
-const showBreakdown = ref(false)
-
 const faqItems = [
   {
     q: 'Gue gaptek & gak bisa coding, apa bisa ikutan?',
@@ -608,12 +413,9 @@ const showStickyCta = computed(
   () => scrolledPastHero.value && !finalCtaInView.value && !stickyDismissed.value,
 )
 
-const statsRef = ref<HTMLElement | null>(null)
-const statsVisible = ref(false)
 const finalCtaRef = ref<HTMLElement | null>(null)
 
 let scrollRaf = 0
-let statsObserver: IntersectionObserver | null = null
 let finalCtaObserver: IntersectionObserver | null = null
 
 const updateScroll = () => {
@@ -632,23 +434,6 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   updateScroll()
 
-  if (statsRef.value) {
-    if (typeof IntersectionObserver === 'undefined') {
-      statsVisible.value = true
-    } else {
-      statsObserver = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            statsVisible.value = true
-            statsObserver?.disconnect()
-          }
-        },
-        { threshold: 0.25 },
-      )
-      statsObserver.observe(statsRef.value)
-    }
-  }
-
   if (finalCtaRef.value && typeof IntersectionObserver !== 'undefined') {
     finalCtaObserver = new IntersectionObserver(
       (entries) => {
@@ -664,7 +449,6 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
   if (heroRaf) cancelAnimationFrame(heroRaf)
-  statsObserver?.disconnect()
   finalCtaObserver?.disconnect()
 })
 </script>
@@ -850,7 +634,7 @@ onUnmounted(() => {
               class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-transparent"
               >AI Wizard</span
             >
-            <span class="inline-block">🧙</span><br class="hidden sm:block" />
+            <span class="ml-2 inline-block">🧙</span><br class="hidden sm:block" />
             yang
             <span
               class="animate-gradient-shift bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent"
@@ -869,6 +653,14 @@ onUnmounted(() => {
           <div
             class="mt-7 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center"
           >
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-white/55 bg-white/35 px-6 py-3.5 text-sm font-medium text-zinc-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500/40 hover:bg-white/60 hover:text-teal-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] dark:hover:border-teal-400/40 dark:hover:bg-white/[0.1] dark:hover:text-teal-300"
+              @click="scrollToId('video-vsl')"
+            >
+              <AppIcon name="play" class="text-[11px]" />
+              <span>Tonton Video Kelas</span>
+            </button>
             <a
               :href="checkoutUrl"
               target="_blank"
@@ -883,14 +675,6 @@ onUnmounted(() => {
                 class="rotate-180 text-xs transition-transform group-hover:translate-x-0.5"
               />
             </a>
-            <button
-              type="button"
-              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-white/55 bg-white/35 px-6 py-3.5 text-sm font-medium text-zinc-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500/40 hover:bg-white/60 hover:text-teal-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] dark:hover:border-teal-400/40 dark:hover:bg-white/[0.1] dark:hover:text-teal-300"
-              @click="scrollToId('video-vsl')"
-            >
-              <AppIcon name="play" class="text-[11px]" />
-              <span>Tonton Video Kelas</span>
-            </button>
           </div>
 
           <!-- Offer line blended into the background -->
@@ -950,7 +734,8 @@ onUnmounted(() => {
           <VideoFacade
             :video-id="COURSE_VIDEO_ID"
             title="Video VSL Kreasi AI"
-            hide-labels
+            eyebrow="Tonton Video"
+            hide-title
           />
         </div>
       </div>
@@ -966,60 +751,25 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- ============================== STATS ============================== -->
-    <section class="relative py-14 sm:py-20">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div ref="statsRef" class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-          <div
-            v-for="(stat, index) in statsItems"
-            :key="stat.label"
-            v-reveal="index * 60"
-            class="rounded-2xl border border-zinc-200/80 bg-white/70 p-4 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-teal-500/30 hover:shadow-lg hover:shadow-teal-500/10 dark:border-zinc-800/80 dark:bg-zinc-900/70 sm:p-5"
-          >
-            <span
-              class="mb-3 flex h-9 w-9 items-center justify-center rounded-xl"
-              :class="stat.tile"
-            >
-              <AppIcon :name="stat.icon" class="text-xs" />
-            </span>
-            <div
-              class="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl"
-            >
-              <AnimatedNumber v-if="statsVisible" :value="stat.value" :duration="1600" />
-              <span v-else>0</span>
-              <span class="text-teal-500">{{ stat.suffix }}</span>
-            </div>
-            <div class="mt-1 text-xs font-bold text-zinc-800 dark:text-zinc-200">
-              {{ stat.label }}
-            </div>
-            <div
-              class="mt-0.5 text-[10px] font-medium leading-snug text-zinc-500 dark:text-zinc-400"
-            >
-              {{ stat.caption }}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================== PILLARS ============================== -->
-    <section class="relative py-16 sm:py-24">
+    <!-- ============================== KURIKULUM ============================== -->
+    <section id="kurikulum" class="relative scroll-mt-28 py-16 sm:py-24">
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div v-reveal class="mx-auto max-w-2xl text-center">
           <span
             class="inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-teal-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-teal-700 dark:border-teal-400/20 dark:text-teal-300"
           >
             <span class="h-1.5 w-1.5 rounded-full bg-teal-500"></span>
-            Apa yang Kamu Dapatkan
+            Kurikulum
           </span>
           <h2
             class="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl lg:text-4xl"
           >
-            Satu kelas, semua senjata AI.
+            Dari Nol Sampai Bisa Pakai AI.
           </h2>
           <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-base">
-            Dari ngerti dasar AI, bikin teks &amp; visual, sampai punya aset yang tinggal pakai —
-            semuanya ada dalam satu ekosistem.
+            Materi disusun berurutan dalam 5 modul inti. Mulai dari memahami dasar AI, membuat
+            teks dan gambar, sampai membuat prototipe produk AI — semua dijelaskan dengan bahasa
+            yang mudah dipahami pemula.
           </p>
         </div>
 
@@ -1059,115 +809,6 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- ============================== CURRICULUM ============================== -->
-    <section
-      id="kurikulum"
-      class="relative scroll-mt-28 border-t border-zinc-200/50 py-16 dark:border-zinc-800/50 sm:py-24"
-    >
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div v-reveal class="mx-auto max-w-2xl text-center">
-          <span
-            class="inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-teal-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-teal-700 dark:border-teal-400/20 dark:text-teal-300"
-          >
-            <span class="h-1.5 w-1.5 rounded-full bg-teal-500"></span>
-            Kurikulum
-          </span>
-          <h2
-            class="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl lg:text-4xl"
-          >
-            Dari nol sampai bisa bikin AI kerja buat kamu.
-          </h2>
-          <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-base">
-            Lima modul inti, 211 materi &amp; topik, disusun runtut biar lo tinggal ikut alurnya.
-            Klik tiap modul buat lihat isinya.
-          </p>
-        </div>
-
-        <div class="mx-auto mt-10 max-w-4xl space-y-3">
-          <div
-            v-for="(module, index) in curriculumModules"
-            :key="module.id"
-            v-reveal="index * 60"
-            class="overflow-hidden rounded-2xl border backdrop-blur-xl transition-all duration-300"
-            :class="
-              openModuleId === module.id
-                ? 'border-teal-500/40 bg-white/85 shadow-xl shadow-teal-500/10 dark:border-teal-400/30 dark:bg-zinc-900/80'
-                : 'border-zinc-200/80 bg-white/60 hover:border-teal-500/30 dark:border-zinc-800/80 dark:bg-zinc-900/50'
-            "
-          >
-            <button
-              type="button"
-              class="flex w-full cursor-pointer items-center gap-4 p-4 text-left sm:p-5"
-              :aria-expanded="openModuleId === module.id"
-              :aria-controls="`module-panel-${module.id}`"
-              @click="toggleModule(module.id)"
-            >
-              <span
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-black text-white shadow-lg sm:h-12 sm:w-12 sm:text-base"
-                :class="module.accent"
-              >
-                0{{ module.id }}
-              </span>
-              <span class="min-w-0 flex-1">
-                <span
-                  class="block text-[10px] font-bold uppercase tracking-widest text-teal-600 dark:text-teal-400"
-                >
-                  Modul {{ module.id }} · {{ module.files }}
-                </span>
-                <span
-                  class="mt-0.5 block text-sm font-bold text-zinc-900 dark:text-zinc-50 sm:text-base"
-                >
-                  {{ module.title }}
-                </span>
-                <span class="mt-0.5 block text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                  {{ module.subtitle }}
-                </span>
-              </span>
-              <span
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200/70 bg-white/60 text-zinc-400 transition-all duration-300 dark:border-zinc-700/70 dark:bg-zinc-800/60"
-                :class="
-                  openModuleId === module.id ? 'rotate-180 border-teal-500/40 text-teal-500' : ''
-                "
-                aria-hidden="true"
-              >
-                <AppIcon name="chevron-down" class="text-[10px]" />
-              </span>
-            </button>
-
-            <div
-              :id="`module-panel-${module.id}`"
-              class="grid transition-all duration-500 ease-out"
-              :class="
-                openModuleId === module.id
-                  ? 'grid-rows-[1fr] opacity-100'
-                  : 'grid-rows-[0fr] opacity-0'
-              "
-            >
-              <div class="overflow-hidden">
-                <div
-                  class="border-t border-zinc-200/60 px-4 py-4 dark:border-zinc-800/60 sm:px-5 sm:pb-5"
-                >
-                  <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-                    {{ module.summary }}
-                  </p>
-                  <div class="mt-4 flex flex-wrap gap-2">
-                    <span
-                      v-for="topic in module.topics"
-                      :key="topic"
-                      class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/70 bg-zinc-50/70 px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/70 dark:bg-zinc-800/60 dark:text-zinc-300"
-                    >
-                      <span class="h-1 w-1 rounded-full bg-teal-500"></span>
-                      {{ topic }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ============================== ASSET VAULT ============================== -->
     <section
       id="aset"
@@ -1179,16 +820,19 @@ onUnmounted(() => {
             class="inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-teal-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-teal-700 dark:border-teal-400/20 dark:text-teal-300"
           >
             <span class="h-1.5 w-1.5 rounded-full bg-teal-500"></span>
-            The Vault · 23 Modul Aset
+            The Vault · 23 Sub-Modul Aset
           </span>
           <h2
             class="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl lg:text-4xl"
           >
-            23 modul aset, bukan cuma satu.
+            23 Sub-Modul Aset Gratis.
           </h2>
           <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-base">
-            Semua aset visual yang lo butuhin buat konten, iklan, dan branding — udah digenerate,
-            tinggal copas &amp; edit. Ini modul aset yang sudah tersedia publik di katalog:
+            Selain 5 modul inti, Kreasi AI juga menyertakan 23 sub-modul aset — dan semuanya sudah
+            termasuk <strong class="font-semibold text-zinc-800 dark:text-zinc-100">gratis</strong>
+            di dalam kelas. Semua aset visual untuk konten, iklan, dan branding sudah dibuatkan,
+            jadi kamu tinggal copy-paste &amp; edit. Ini sub-modul aset yang sudah tersedia publik
+            di katalog:
           </p>
         </div>
 
@@ -1353,55 +997,6 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- ============================== BENEFITS ============================== -->
-    <section
-      id="diajarin"
-      class="relative scroll-mt-28 border-t border-zinc-200/50 py-16 dark:border-zinc-800/50 sm:py-24"
-    >
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div v-reveal class="mx-auto max-w-2xl text-center">
-          <span
-            class="inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-teal-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-teal-700 dark:border-teal-400/20 dark:text-teal-300"
-          >
-            <span class="h-1.5 w-1.5 rounded-full bg-teal-500"></span>
-            Garansi Anti-Bingung
-          </span>
-          <h2
-            class="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl lg:text-4xl"
-          >
-            Bukan cuma jualan rekaman. Lo diajarin sampai bisa.
-          </h2>
-          <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-base">
-            Bosen beli kursus yang cuma dapet video lalu ditinggal pas stuck? Di sini lo punya tim,
-            komunitas, dan update materi yang jalan terus.
-          </p>
-        </div>
-
-        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
-          <article
-            v-for="(benefit, index) in benefits"
-            :key="benefit.title"
-            v-reveal="index * 70"
-            class="group relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/70 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-teal-500/40 hover:shadow-xl hover:shadow-teal-500/10 dark:border-zinc-800/80 dark:bg-zinc-900/60 sm:p-6"
-            :class="benefit.span"
-          >
-            <span
-              class="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110"
-              :class="benefit.tile"
-            >
-              <AppIcon :name="benefit.icon" class="text-base" />
-            </span>
-            <h3 class="text-base font-bold text-zinc-900 dark:text-zinc-50 sm:text-lg">
-              {{ benefit.title }}
-            </h3>
-            <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-              {{ benefit.desc }}
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- ============================== INSTRUCTOR ============================== -->
     <section id="mentor" class="relative scroll-mt-28 pb-16 sm:pb-24">
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
@@ -1420,7 +1015,7 @@ onUnmounted(() => {
                 class="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl ring-2 ring-teal-500/30 ring-offset-2 ring-offset-zinc-50 dark:ring-offset-zinc-950 sm:h-20 sm:w-20"
               >
                 <img
-                  src="/img/avatar.webp"
+                  src="https://agungsundoro.com/img/avatar.webp"
                   alt="Agung Sundoro"
                   width="160"
                   height="160"
@@ -1480,196 +1075,9 @@ onUnmounted(() => {
             <VideoFacade
               video-id="QE5n0kBbxos"
               title="Kenalan sama Agung Sundoro"
-              eyebrow="Perkenalan"
+              eyebrow="Kenalan sama Agung Sundoro"
+              hide-title
             />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================== PRICING ============================== -->
-    <section
-      id="harga"
-      class="relative scroll-mt-28 border-t border-zinc-200/50 py-16 dark:border-zinc-800/50 sm:py-24"
-    >
-      <div
-        class="pointer-events-none absolute top-10 left-1/2 -z-10 h-72 w-[520px] -translate-x-1/2 rounded-full bg-teal-500/10 blur-[120px]"
-        aria-hidden="true"
-      ></div>
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div class="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-          <div v-reveal>
-            <span
-              class="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:border-amber-400/25 dark:text-amber-300"
-            >
-              <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-              Penawaran Spesial
-            </span>
-            <h2
-              class="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl lg:text-4xl"
-            >
-              Semua ini, sekali bayar. Akses selamanya.
-            </h2>
-            <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-base">
-              Lo gak perlu beli satu-satu. Satu akses Kreasi AI udah termasuk kurikulum inti,
-              brankas prompt, dan 23 modul aset yang siap lo pakai kapan aja.
-            </p>
-
-            <div class="mt-6 grid gap-3 sm:grid-cols-2">
-              <div
-                class="flex items-start gap-2.5 rounded-2xl border border-zinc-200/70 bg-white/60 p-3.5 text-sm text-zinc-700 backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-300"
-              >
-                <AppIcon name="circle-check" class="mt-0.5 text-sm text-teal-500" />
-                <span>5 modul inti · 211 materi &amp; topik</span>
-              </div>
-              <div
-                class="flex items-start gap-2.5 rounded-2xl border border-zinc-200/70 bg-white/60 p-3.5 text-sm text-zinc-700 backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-300"
-              >
-                <AppIcon name="circle-check" class="mt-0.5 text-sm text-teal-500" />
-                <span>7.500+ prompt &amp; 6.000+ aset visual</span>
-              </div>
-              <div
-                class="flex items-start gap-2.5 rounded-2xl border border-zinc-200/70 bg-white/60 p-3.5 text-sm text-zinc-700 backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-300"
-              >
-                <AppIcon name="circle-check" class="mt-0.5 text-sm text-teal-500" />
-                <span>23 modul aset siap pakai</span>
-              </div>
-              <div
-                class="flex items-start gap-2.5 rounded-2xl border border-zinc-200/70 bg-white/60 p-3.5 text-sm text-zinc-700 backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-300"
-              >
-                <AppIcon name="circle-check" class="mt-0.5 text-sm text-teal-500" />
-                <span>Update materi &amp; bimbingan komunitas</span>
-              </div>
-            </div>
-
-            <p class="mt-5 text-xs font-medium leading-relaxed text-zinc-500 dark:text-zinc-400">
-              Harga spesial ini bisa berubah sewaktu-waktu seiring bertambahnya modul baru di
-              ekosistem Kreasi AI.
-            </p>
-          </div>
-
-          <!-- Pricing card -->
-          <div v-reveal="120" class="relative">
-            <div
-              class="pointer-events-none absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-tr from-teal-500/25 via-cyan-500/15 to-amber-500/15 blur-2xl"
-              aria-hidden="true"
-            ></div>
-            <div
-              class="relative overflow-hidden rounded-3xl border border-white/60 bg-white/80 p-5 shadow-2xl shadow-zinc-900/10 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/80 dark:shadow-black/50 sm:p-7"
-            >
-              <div
-                class="absolute right-0 top-0 rounded-bl-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white shadow-lg"
-              >
-                Hemat {{ DISCOUNT }}
-              </div>
-
-              <div
-                class="text-[11px] font-bold uppercase tracking-widest text-teal-600 dark:text-teal-400"
-              >
-                Kreasi AI — Akses Lengkap
-              </div>
-              <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-sm text-zinc-400 line-through dark:text-zinc-500">{{
-                  ORIGINAL_PRICE
-                }}</span>
-                <span
-                  class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
-                  >Hemat {{ SAVINGS }}</span
-                >
-              </div>
-              <div
-                class="animate-gradient-shift mt-1 bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-4xl font-black tracking-tight text-transparent sm:text-5xl"
-              >
-                {{ PRICE }}
-              </div>
-              <p class="mt-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                Sekali bayar · akses selamanya · update materi
-              </p>
-
-              <div class="mt-5">
-                <div
-                  class="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500"
-                >
-                  <span>Total nilai {{ ORIGINAL_PRICE }}</span>
-                  <span class="text-amber-600 dark:text-amber-400">Hemat {{ DISCOUNT }}</span>
-                </div>
-                <div
-                  class="h-2 w-full overflow-hidden rounded-full bg-zinc-200/70 dark:bg-zinc-800"
-                >
-                  <div
-                    class="h-full w-[78%] rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500"
-                  ></div>
-                </div>
-              </div>
-
-              <a
-                :href="checkoutUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="group mt-6 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-teal-500 via-teal-600 to-cyan-600 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-teal-400 hover:via-teal-500 hover:to-cyan-500 hover:shadow-teal-500/40 active:translate-y-0 sm:text-base"
-                @click="trackCta"
-              >
-                <AppIcon name="bag-shopping" class="text-sm" />
-                <span>Ambil Kreasi AI Sekarang</span>
-                <AppIcon
-                  name="arrow-left"
-                  class="rotate-180 text-xs transition-transform group-hover:translate-x-0.5"
-                />
-              </a>
-              <p
-                class="mt-2.5 text-center text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
-              >
-                Akses instan setelah pembayaran · Pembayaran aman via Lynk.id
-              </p>
-
-              <button
-                type="button"
-                class="mt-4 flex w-full cursor-pointer items-center justify-between rounded-xl border border-zinc-200/70 bg-white/60 px-3.5 py-2.5 text-left text-xs font-semibold text-zinc-700 transition-colors hover:border-teal-500/30 hover:text-teal-700 dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-300 dark:hover:text-teal-300"
-                :aria-expanded="showBreakdown"
-                aria-controls="value-breakdown"
-                @click="showBreakdown = !showBreakdown"
-              >
-                <span>Lihat rincian nilai {{ ORIGINAL_PRICE }}</span>
-                <AppIcon
-                  name="chevron-down"
-                  class="text-[10px] transition-transform duration-300"
-                  :class="showBreakdown ? 'rotate-180 text-teal-500' : ''"
-                />
-              </button>
-
-              <div
-                id="value-breakdown"
-                class="grid transition-all duration-500 ease-out"
-                :class="showBreakdown ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
-              >
-                <div class="overflow-hidden">
-                  <div
-                    class="mt-3 space-y-1.5 rounded-xl border border-zinc-200/60 bg-zinc-50/60 p-3 dark:border-zinc-800/60 dark:bg-zinc-800/30"
-                  >
-                    <div
-                      v-for="row in valueBreakdown"
-                      :key="row.label"
-                      class="flex items-baseline justify-between gap-3 text-[11px]"
-                    >
-                      <span class="text-zinc-600 dark:text-zinc-300">{{ row.label }}</span>
-                      <span class="shrink-0 font-semibold text-zinc-800 dark:text-zinc-100">{{
-                        row.value
-                      }}</span>
-                    </div>
-                    <div
-                      class="flex items-baseline justify-between gap-3 border-t border-zinc-200/70 pt-2 text-xs font-bold dark:border-zinc-700/70"
-                    >
-                      <span class="text-zinc-900 dark:text-zinc-50">Total Nilai</span>
-                      <span class="text-zinc-900 dark:text-zinc-50">{{ ORIGINAL_PRICE }}</span>
-                    </div>
-                    <div class="flex items-baseline justify-between gap-3 text-xs font-bold">
-                      <span class="text-teal-600 dark:text-teal-400">Harga Spesial</span>
-                      <span class="text-teal-600 dark:text-teal-400">{{ PRICE }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -1759,6 +1167,12 @@ onUnmounted(() => {
             aria-hidden="true"
           ></div>
 
+          <div
+            class="absolute right-0 top-0 rounded-bl-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white shadow-lg"
+          >
+            Hemat {{ DISCOUNT }}
+          </div>
+
           <span
             class="relative inline-flex items-center gap-2 rounded-full border border-teal-500/25 bg-white/70 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-widest text-teal-700 backdrop-blur-md dark:border-teal-400/25 dark:bg-zinc-900/70 dark:text-teal-300"
           >
@@ -1786,17 +1200,20 @@ onUnmounted(() => {
                 class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-4xl font-black tracking-tight text-transparent sm:text-5xl"
                 >{{ PRICE }}</span
               >
-              <span
-                class="rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300"
-                >Hemat {{ DISCOUNT }}</span
-              >
             </div>
             <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
-              >Total nilai {{ ORIGINAL_PRICE }} · Kamu hemat {{ SAVINGS }}</span
+              >Kamu hemat {{ SAVINGS }}</span
             >
           </div>
 
           <div class="relative mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-zinc-200/80 bg-white/70 px-5 py-3.5 text-sm font-medium text-zinc-700 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:bg-zinc-900"
+              @click="scrollToId('kurikulum')"
+            >
+              <span>Lihat Kurikulum Lagi</span>
+            </button>
             <a
               :href="checkoutUrl"
               target="_blank"
@@ -1811,13 +1228,6 @@ onUnmounted(() => {
                 class="rotate-180 text-xs transition-transform group-hover:translate-x-0.5"
               />
             </a>
-            <button
-              type="button"
-              class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-zinc-200/80 bg-white/70 px-5 py-3.5 text-sm font-medium text-zinc-700 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:bg-zinc-900"
-              @click="scrollToId('kurikulum')"
-            >
-              <span>Lihat Kurikulum Lagi</span>
-            </button>
           </div>
 
           <div

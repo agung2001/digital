@@ -9,6 +9,8 @@ const props = defineProps<{
   eyebrow?: string
   /** Hide the eyebrow and title labels over the poster. */
   hideLabels?: boolean
+  /** Hide only the title label over the poster. */
+  hideTitle?: boolean
 }>()
 
 const playing = ref(false)
@@ -69,6 +71,7 @@ const watch = () => {
             {{ eyebrow }}
           </span>
           <span
+            v-if="!hideTitle"
             class="max-w-[85%] rounded-full border border-white/15 bg-zinc-950/50 px-4 py-1.5 text-xs font-medium backdrop-blur-md sm:text-sm"
           >
             {{ title }}
