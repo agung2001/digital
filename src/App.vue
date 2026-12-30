@@ -3,6 +3,7 @@ import { computed, ref, watch, onUnmounted } from 'vue'
 import FloatingNav from '@/components/FloatingNav.vue'
 import Footer from '@/components/Footer.vue'
 import SectionGrid from '@/components/SectionGrid.vue'
+import ScrollProgress from '@/components/ScrollProgress.vue'
 import HeroSection from '@/components/HeroSection.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ProductsSection from '@/components/ProductsSection.vue'
@@ -20,6 +21,18 @@ const { notification } = useMarketplace()
 const isHome = computed(() => currentPath.value === '/' || currentPath.value === '/index.html')
 const productSegment = computed(() => parseProductPath(currentPath.value))
 const isNotFound = computed(() => !isHome.value && !productSegment.value)
+const KREASI_AI_UUID = '32cf5c3b-8464-4b80-a98d-9377ea63dde0'
+const KREASI_AI_SLUG = 'kreasi-ai-cuan-gila-gilaan-dari-konten-iklan-dan-avatar-ai'
+
+const isKreasiAiLanding = computed(() => {
+  const segment = productSegment.value?.toLowerCase() ?? ''
+  return (
+    segment === KREASI_AI_UUID ||
+    segment === KREASI_AI_UUID.split('-')[0] ||
+    segment === KREASI_AI_SLUG ||
+    segment.endsWith(`-${KREASI_AI_UUID.split('-')[0]}`)
+  )
+})
 
 watch(
   [isHome, isNotFound],
@@ -115,9 +128,10 @@ onUnmounted(() => {
   <div
     class="relative min-h-screen bg-zinc-50 transition-colors duration-500 selection:bg-teal-100 selection:text-teal-900 dark:bg-black dark:selection:bg-teal-500/30 dark:selection:text-teal-200"
   >
-    <SectionGrid />
+    <ScrollProgress />
+    <SectionGrid v-if="!isKreasiAiLanding" />
 
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div v-if="!isKreasiAiLanding" class="fixed inset-0 overflow-hidden pointer-events-none z-0">
       <div
         class="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-teal-500/5 blur-[120px] animate-blob"
       ></div>

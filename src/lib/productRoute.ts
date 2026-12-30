@@ -22,15 +22,35 @@ const truncateSlug = (slug: string, max = SLUG_MAX_LENGTH): string => {
 export const shortProductId = (product: Product): string =>
   product.uuid.split('-')[0] ?? product.uuid
 
-/** Pretty, stable-looking slug: `<title-slug>-<uuid-prefix>`. */
-export function productSlug(product: Product): string {
-  const titlePart = truncateSlug(slugifyTitle(product.title))
-  const id = shortProductId(product)
-  return titlePart ? `${titlePart}-${id}` : id
+const baseProductSlug = (product: Product): string =>
+  truncateSlug(slugifyTitle(product.title)) || shortProductId(product)
+
+const slugForProduct = (product: Product, products: readonly Product[]): string => {
+  const base = baseProductSlug(product)
+  const hasCollision = products.some(
+    (other) => other.uuid !== product.uuid && baseProductSlug(other) === base,
+  )
+  return hasCollision ? `${base}-${shortProductId(product)}` : base
 }
 
-export function productPath(product: Product): string {
-  return `/product/${productSlug(product)}`
+// Populated by the marketplace loader so components that only receive a single
+// product can still generate a collision-safe slug.
+let productCatalog: readonly Product[] = []
+
+export function setProductCatalog(products: readonly Product[]): void {
+  productCatalog = products
+}
+
+/** Clean title slug when unique, with `-<uuid-prefix>` only on collisions. */
+export function productSlug(
+  product: Product,
+  products: readonly Product[] = productCatalog,
+): string {
+  return slugForProduct(product, products)
+}
+
+export function productPath(product: Product, products: readonly Product[] = productCatalog): string {
+  return `/product/${productSlug(product, products)}`
 }
 
 /** Extracts the single path segment after `/product/`, or null for other paths. */
@@ -50,7 +70,7 @@ export function resolveProductBySlug(
 ): Product | undefined {
   const needle = slug.toLowerCase()
 
-  const bySlug = products.find((product) => productSlug(product).toLowerCase() === needle)
+  const bySlug = products.find((product) => slugForProduct(product, products).toLowerCase() === needle)
   if (bySlug) return bySlug
 
   const byUuid = products.find(
@@ -63,8 +83,13 @@ export function resolveProductBySlug(
   // the trailing 8-char UUID prefix is still enough to find it.
   const trailingId = needle.split('-').pop()
   if (trailingId && /^[0-9a-f]{8}$/.test(trailingId)) {
-    return products.find((product) => shortProductId(product).toLowerCase() === trailingId)
+    const byTrailingId = products.find(
+      (product) => shortProductId(product).toLowerCase() === trailingId,
+    )
+    if (byTrailingId) return byTrailingId
   }
 
-  return undefined
+  // Legacy links that used the clean title slug before a collision suffix was added.
+  const byBaseSlug = products.filter((product) => baseProductSlug(product) === needle)
+  return byBaseSlug.length === 1 ? byBaseSlug[0] : undefined
 }

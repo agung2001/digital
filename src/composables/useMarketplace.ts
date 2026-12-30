@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { setProductCatalog } from '@/lib/productRoute'
 import type { MarketplaceData, MarketplaceStats, Product } from '@/types'
 
 const products = ref<Product[]>([])
@@ -31,6 +32,7 @@ const loadProducts = async (): Promise<void> => {
 
       const data = (await res.json()) as MarketplaceData
       products.value = Array.isArray(data.products) ? data.products : []
+      setProductCatalog(products.value)
       notification.value = typeof data.notification === 'string' ? data.notification : ''
       if (data.composition) {
         stats.value = toStats(data.composition)
