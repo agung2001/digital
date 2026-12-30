@@ -4,7 +4,11 @@ import AppIcon from './AppIcon.vue'
 import type { Composition, Product } from '@/types'
 import { trackEvent } from '@/lib/analytics'
 import { handleInternalClick, navigate } from '@/lib/router'
-import { productPath } from '@/lib/productRoute'
+import {
+  isExternalProductAction,
+  isLeadMagnetProduct,
+  productActionUrl,
+} from '@/lib/productLinks'
 
 const props = defineProps<{
   product: Product
@@ -54,16 +58,22 @@ const compositionStats = computed(() => {
   }
 })
 
-const detailPath = computed(() => productPath(props.product))
+const actionUrl = computed(() => productActionUrl(props.product))
+const isExternalAction = computed(() => isExternalProductAction(props.product))
 
 const handleCardClick = (event: MouseEvent) => {
   // Let links (thumbnail, title, Affiliate, Buy) and buttons handle their own clicks.
   if ((event.target as HTMLElement).closest('a, button')) return
-  navigate(detailPath.value)
+  if (isExternalAction.value) {
+    window.open(actionUrl.value, '_blank', 'noopener,noreferrer')
+    return
+  }
+  navigate(actionUrl.value)
 }
 
-const handleDetailClick = (event: MouseEvent) => {
-  handleInternalClick(event, detailPath.value)
+const handleActionClick = (event: MouseEvent) => {
+  if (isExternalAction.value) return
+  handleInternalClick(event, actionUrl.value)
 }
 
 const affiliateUrl = computed(() => {
@@ -71,12 +81,7 @@ const affiliateUrl = computed(() => {
   return `https://lynk.id/admin/affiliate-add?search=AS-${firstChunk}`
 })
 
-const isLeadMagnet = computed(() => {
-  return (
-    props.product.stage?.toLowerCase() === 'lead magnet' ||
-    props.product.stage?.toLowerCase() === 'lead magnets'
-  )
-})
+const isLeadMagnet = computed(() => isLeadMagnetProduct(props.product))
 
 const actionButtonLabel = computed(() => {
   return isLeadMagnet.value ? 'Gratis' : 'Beli'
@@ -102,11 +107,12 @@ const handleAffiliateClick = () => {
   })
 }
 
-const handleBuyClick = () => {
+const handleBuyClick = (event: MouseEvent) => {
   trackEvent('begin_checkout', {
     currency: 'IDR',
     items: [{ item_id: props.product.uuid, item_name: props.product.title }],
   })
+  if (!isExternalAction.value) handleInternalClick(event, actionUrl.value)
 }
 </script>
 
@@ -150,10 +156,14 @@ const handleBuyClick = () => {
       class="w-full aspect-square relative overflow-hidden bg-zinc-200/40 dark:bg-zinc-800/40 flex-none"
     >
       <a
-        :href="detailPath"
+        :href="actionUrl"
+        :target="isExternalAction ? '_blank' : undefined"
+        :rel="isExternalAction ? 'noopener noreferrer' : undefined"
         class="relative z-10 block h-full w-full"
-        :aria-label="`Lihat detail ${product.title}`"
-        @click="handleDetailClick"
+        :aria-label="
+          isLeadMagnet ? `Unduh ${product.title} secara gratis` : `Beli ${product.title}`
+        "
+        @click="handleActionClick"
       >
         <template v-if="product.coverImage && !imageError">
           <div
@@ -190,17 +200,6 @@ const handleBuyClick = () => {
           <AppIcon name="box" class="text-6xl text-zinc-300 dark:text-zinc-600" />
         </div>
 
-        <span
-          class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex translate-y-2 justify-center pb-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-          aria-hidden="true"
-        >
-          <span
-            class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md"
-          >
-            Lihat Detail
-            <AppIcon name="arrow-left" class="rotate-180 text-[10px]" />
-          </span>
-        </span>
       </a>
     </div>
 
@@ -213,9 +212,11 @@ const handleBuyClick = () => {
           :title="product.title"
         >
           <a
-            :href="detailPath"
+            :href="actionUrl"
+            :target="isExternalAction ? '_blank' : undefined"
+            :rel="isExternalAction ? 'noopener noreferrer' : undefined"
             class="rounded-sm transition-colors hover:text-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 dark:hover:text-teal-400"
-            @click="handleDetailClick"
+            @click="handleActionClick"
           >
             {{ product.title }}
           </a>
@@ -308,9 +309,9 @@ const handleBuyClick = () => {
           Affiliate
         </a>
         <a
-          :href="product.url"
-          target="_blank"
-          rel="noopener noreferrer"
+          :href="actionUrl"
+          :target="isExternalAction ? '_blank' : undefined"
+          :rel="isExternalAction ? 'noopener noreferrer' : undefined"
           @click.stop="handleBuyClick"
           :aria-label="isLeadMagnet ? 'Unduh produk ini secara gratis' : 'Beli produk ini'"
           class="flex-1 whitespace-nowrap py-2.5 px-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-xs bg-teal-500/10 dark:bg-teal-500/15 hover:bg-teal-500 hover:text-white dark:hover:bg-teal-400 dark:hover:text-zinc-950 text-teal-700 dark:text-teal-300 font-semibold backdrop-blur-md border border-teal-500/20 dark:border-teal-400/20 shadow-sm hover:shadow-md hover:shadow-teal-500/25 active:scale-98"

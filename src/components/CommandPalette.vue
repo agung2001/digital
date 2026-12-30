@@ -4,7 +4,7 @@ import AppIcon from './AppIcon.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
 import { isCommandPaletteOpen } from '@/state'
 import { currentPath, navigate } from '@/lib/router'
-import { productPath } from '@/lib/productRoute'
+import { isHardcodedProduct, productActionUrl } from '@/lib/productLinks'
 import type { Product } from '@/types'
 
 interface PaletteItem {
@@ -179,8 +179,8 @@ const toProductItem = (product: Product): PaletteItem => ({
   thumb: product.coverImage,
   icon: 'box-open',
   color: '#14b8a6',
-  type: 'product',
-  target: productPath(product),
+  type: isHardcodedProduct(product) ? 'product' : 'external',
+  target: productActionUrl(product),
   keywords: [
     'produk product digital katalog',
     product.stage ?? '',
