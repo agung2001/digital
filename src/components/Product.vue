@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import type { Composition, Product } from '@/types'
 import { trackEvent } from '@/lib/analytics'
+import { handleInternalClick, navigate } from '@/lib/router'
+import {
+  isExternalProductAction,
+  isLeadMagnetProduct,
+  productActionUrl,
+} from '@/lib/productLinks'
 
 const props = defineProps<{
   product: Product
@@ -18,6 +24,15 @@ const emit = defineEmits<{
 }>()
 
 const imageError = ref(false)
+const isImageLoaded = ref(false)
+
+watch(
+  () => props.product.coverImage,
+  () => {
+    imageError.value = false
+    isImageLoaded.value = false
+  },
+)
 
 const hasComposition = computed(() => {
   const comp = props.product.composition
@@ -43,10 +58,22 @@ const compositionStats = computed(() => {
   }
 })
 
-const openProduct = (event: Event) => {
-  // Prevent redirection when clicking action buttons (Affiliate, Buy Now)
-  if ((event.target as HTMLElement).closest('a')) return
-  window.open(props.product.url, '_blank', 'noopener,noreferrer')
+const actionUrl = computed(() => productActionUrl(props.product))
+const isExternalAction = computed(() => isExternalProductAction(props.product))
+
+const handleCardClick = (event: MouseEvent) => {
+  // Let links (thumbnail, title, Affiliate, Buy) and buttons handle their own clicks.
+  if ((event.target as HTMLElement).closest('a, button')) return
+  if (isExternalAction.value) {
+    window.open(actionUrl.value, '_blank', 'noopener,noreferrer')
+    return
+  }
+  navigate(actionUrl.value)
+}
+
+const handleActionClick = (event: MouseEvent) => {
+  if (isExternalAction.value) return
+  handleInternalClick(event, actionUrl.value)
 }
 
 const affiliateUrl = computed(() => {
@@ -54,12 +81,7 @@ const affiliateUrl = computed(() => {
   return `https://lynk.id/admin/affiliate-add?search=AS-${firstChunk}`
 })
 
-const isLeadMagnet = computed(() => {
-  return (
-    props.product.stage?.toLowerCase() === 'lead magnet' ||
-    props.product.stage?.toLowerCase() === 'lead magnets'
-  )
-})
+const isLeadMagnet = computed(() => isLeadMagnetProduct(props.product))
 
 const actionButtonLabel = computed(() => {
   return isLeadMagnet.value ? 'Gratis' : 'Beli'
@@ -69,8 +91,13 @@ const actionButtonIcon = computed(() => {
   return isLeadMagnet.value ? 'download' : 'bag-shopping'
 })
 
+const handleImageLoad = () => {
+  isImageLoaded.value = true
+}
+
 const handleImageError = () => {
   imageError.value = true
+  isImageLoaded.value = false
 }
 
 const handleAffiliateClick = () => {
@@ -80,18 +107,19 @@ const handleAffiliateClick = () => {
   })
 }
 
-const handleBuyClick = () => {
+const handleBuyClick = (event: MouseEvent) => {
   trackEvent('begin_checkout', {
     currency: 'IDR',
     items: [{ item_id: props.product.uuid, item_name: props.product.title }],
   })
+  if (!isExternalAction.value) handleInternalClick(event, actionUrl.value)
 }
 </script>
 
 <template>
   <div
-    class="group relative flex flex-col bg-white/40 dark:bg-zinc-900/40 backdrop-blur-md rounded-2xl overflow-hidden border border-white/60 dark:border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] hover:border-teal-400/60 dark:hover:border-teal-500/50 hover:shadow-2xl hover:shadow-teal-500/15 hover:-translate-y-2 transition-all duration-500 h-full cursor-pointer"
-    @click="openProduct($event)"
+    class="group relative flex flex-col bg-white/30 dark:bg-white/[0.05] backdrop-blur-2xl rounded-[1.6rem] overflow-hidden border border-white/55 dark:border-white/10 shadow-[0_22px_55px_-28px_rgba(13,148,136,0.38),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[0_22px_55px_-28px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.1)] hover:border-teal-400/55 dark:hover:border-teal-400/35 hover:shadow-[0_28px_65px_-24px_rgba(13,148,136,0.5),inset_0_1px_0_rgba(255,255,255,0.9)] dark:hover:shadow-[0_28px_65px_-24px_rgba(0,0,0,0.9),0_0_0_1px_rgba(45,212,191,0.1),inset_0_1px_0_rgba(255,255,255,0.16)] hover:-translate-y-2 transition-all duration-500 h-full cursor-pointer"
+    @click="handleCardClick"
   >
     <div
       v-if="isFeatured"
@@ -121,46 +149,77 @@ const handleBuyClick = () => {
     </div>
 
     <div
-      class="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-cyan-500/5 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl pointer-events-none z-10"
+      class="absolute inset-0 bg-gradient-to-br from-teal-500/15 via-cyan-500/10 to-blue-500/15 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[1.6rem] pointer-events-none z-10"
     ></div>
 
     <div
       class="w-full aspect-square relative overflow-hidden bg-zinc-200/40 dark:bg-zinc-800/40 flex-none"
     >
-      <div
-        v-if="product.coverImage && !imageError"
-        class="absolute inset-0 bg-white/10 dark:bg-black/20 transition-opacity duration-500 group-hover:bg-transparent"
-        aria-hidden="true"
-      />
-      <img
-        v-if="product.coverImage && !imageError"
-        :src="product.coverImage"
-        :alt="product.title"
-        width="600"
-        height="600"
-        :loading="priority ? 'eager' : 'lazy'"
-        :fetchpriority="priority ? 'high' : 'auto'"
-        decoding="async"
-        class="relative w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 drop-shadow-md"
-        @error="handleImageError"
-      />
-      <div
-        v-else
-        class="w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
+      <a
+        :href="actionUrl"
+        :target="isExternalAction ? '_blank' : undefined"
+        :rel="isExternalAction ? 'noopener noreferrer' : undefined"
+        class="relative z-10 block h-full w-full"
+        :aria-label="
+          isLeadMagnet ? `Unduh ${product.title} secara gratis` : `Beli ${product.title}`
+        "
+        @click="handleActionClick"
       >
-        <AppIcon name="box" class="text-6xl text-zinc-300 dark:text-zinc-600" />
-      </div>
+        <template v-if="product.coverImage && !imageError">
+          <div
+            class="absolute inset-0 bg-white/10 dark:bg-black/20 transition-opacity duration-500 group-hover:bg-transparent"
+            aria-hidden="true"
+          />
+          <div
+            class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
+            :class="isImageLoaded ? 'opacity-0' : 'opacity-100'"
+            aria-hidden="true"
+          >
+            <div class="skeleton-shimmer absolute inset-0 flex items-center justify-center">
+              <AppIcon name="image" class="text-4xl text-zinc-400/60 dark:text-zinc-500/50" />
+            </div>
+          </div>
+          <img
+            :src="product.coverImage"
+            :alt="product.title"
+            width="600"
+            height="600"
+            :loading="priority ? 'eager' : 'lazy'"
+            :fetchpriority="priority ? 'high' : 'auto'"
+            decoding="async"
+            class="relative h-full w-full object-cover drop-shadow-md transition-all duration-300 ease-out group-hover:scale-105"
+            :class="isImageLoaded ? 'scale-100 opacity-100' : 'scale-[1.02] opacity-0'"
+            @load="handleImageLoad"
+            @error="handleImageError"
+          />
+        </template>
+        <div
+          v-else
+          class="w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
+        >
+          <AppIcon name="box" class="text-6xl text-zinc-300 dark:text-zinc-600" />
+        </div>
+
+      </a>
     </div>
 
     <div
-      class="bg-white/30 dark:bg-zinc-900/30 backdrop-blur-md border-t border-white/40 dark:border-white/10 flex flex-col justify-between flex-1"
+      class="bg-white/20 dark:bg-white/[0.03] backdrop-blur-xl border-t border-white/50 dark:border-white/10 flex flex-col justify-between flex-1"
     >
       <div class="p-4 flex-1 flex flex-col justify-between">
         <h3
           class="text-zinc-900 dark:text-white text-sm font-medium leading-snug break-words tracking-tight mb-3"
           :title="product.title"
         >
-          {{ product.title }}
+          <a
+            :href="actionUrl"
+            :target="isExternalAction ? '_blank' : undefined"
+            :rel="isExternalAction ? 'noopener noreferrer' : undefined"
+            class="rounded-sm transition-colors hover:text-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 dark:hover:text-teal-400"
+            @click="handleActionClick"
+          >
+            {{ product.title }}
+          </a>
         </h3>
 
         <!-- Score Progress Bar -->
@@ -244,15 +303,15 @@ const handleBuyClick = () => {
           rel="noopener noreferrer"
           @click.stop="handleAffiliateClick"
           aria-label="Lihat tautan afiliasi"
-          class="flex-1 whitespace-nowrap py-2.5 px-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-xs bg-white/50 dark:bg-zinc-800/40 hover:bg-cyan-600 hover:text-white dark:hover:bg-cyan-500 dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-200 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-700/50 hover:border-cyan-500/50 dark:hover:border-cyan-400/50 shadow-sm hover:shadow-md hover:shadow-cyan-500/20 active:scale-98"
+          class="flex-1 whitespace-nowrap py-2.5 px-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-xs bg-white/35 dark:bg-white/[0.05] hover:bg-cyan-600 hover:text-white dark:hover:bg-cyan-500 dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-200 backdrop-blur-xl border border-white/55 dark:border-white/10 hover:border-cyan-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:shadow-md hover:shadow-cyan-500/20 active:scale-98"
         >
           <AppIcon name="link" class="text-base flex-shrink-0" />
           Affiliate
         </a>
         <a
-          :href="product.url"
-          target="_blank"
-          rel="noopener noreferrer"
+          :href="actionUrl"
+          :target="isExternalAction ? '_blank' : undefined"
+          :rel="isExternalAction ? 'noopener noreferrer' : undefined"
           @click.stop="handleBuyClick"
           :aria-label="isLeadMagnet ? 'Unduh produk ini secara gratis' : 'Beli produk ini'"
           class="flex-1 whitespace-nowrap py-2.5 px-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-xs bg-teal-500/10 dark:bg-teal-500/15 hover:bg-teal-500 hover:text-white dark:hover:bg-teal-400 dark:hover:text-zinc-950 text-teal-700 dark:text-teal-300 font-semibold backdrop-blur-md border border-teal-500/20 dark:border-teal-400/20 shadow-sm hover:shadow-md hover:shadow-teal-500/25 active:scale-98"

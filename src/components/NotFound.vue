@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { isCommandPaletteOpen } from '@/state'
+import { handleInternalClick } from '@/lib/router'
 
 const requestedPath = computed(() => {
   const path = window.location.pathname
@@ -25,6 +26,7 @@ const quickLinks = [
     href: '/#products',
     icon: 'box-open',
     external: false,
+    internal: true,
     iconClass: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
     hoverClass: 'hover:border-teal-500/40 hover:shadow-teal-500/10',
   },
@@ -34,6 +36,7 @@ const quickLinks = [
     href: 'https://lynk.id/agungsundoro/px748k3j0nvp',
     icon: 'users',
     external: true,
+    internal: false,
     iconClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
     hoverClass: 'hover:border-cyan-500/40 hover:shadow-cyan-500/10',
   },
@@ -43,6 +46,7 @@ const quickLinks = [
     href: 'https://agungsundoro.com',
     icon: 'up-right-from-square',
     external: true,
+    internal: false,
     iconClass: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
     hoverClass: 'hover:border-blue-500/40 hover:shadow-blue-500/10',
   },
@@ -188,6 +192,7 @@ const quickLinks = [
           <a
             href="/"
             class="group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-teal-500 via-teal-600 to-cyan-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-teal-400 hover:via-teal-500 hover:to-cyan-500 hover:shadow-teal-500/40 active:translate-y-0 sm:w-auto sm:text-base"
+            @click="handleInternalClick($event, '/')"
           >
             <AppIcon name="house" class="text-xs" />
             <span>Kembali ke Beranda</span>
@@ -239,6 +244,7 @@ const quickLinks = [
             :rel="link.external ? 'noopener noreferrer' : undefined"
             class="group flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/70 p-4 text-left shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg dark:border-zinc-800/80 dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
             :class="link.hoverClass"
+            @click="link.internal && handleInternalClick($event, link.href)"
           >
             <span
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-110"

@@ -17,7 +17,7 @@ const formattedValue = ref('0')
 let rafId: number | null = null
 
 const formatNumber = (num: number) => {
-  return num.toLocaleString()
+  return num.toLocaleString('id-ID')
 }
 
 const animate = () => {

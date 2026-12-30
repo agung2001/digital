@@ -1,24 +1,51 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onUnmounted } from 'vue'
 import FloatingNav from '@/components/FloatingNav.vue'
 import Footer from '@/components/Footer.vue'
 import SectionGrid from '@/components/SectionGrid.vue'
+import ScrollProgress from '@/components/ScrollProgress.vue'
 import HeroSection from '@/components/HeroSection.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ProductsSection from '@/components/ProductsSection.vue'
 import CommandPalette from '@/components/CommandPalette.vue'
 import NotFound from '@/components/NotFound.vue'
+import ProductDetail from '@/components/ProductDetail.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
+import { currentPath } from '@/lib/router'
+import { parseProductPath } from '@/lib/productRoute'
+import { applyHomeMeta, applyNotFoundMeta } from '@/lib/meta'
 
 const { notification } = useMarketplace()
 
-// The site is a single-page app: only `/` (and the raw index) exists. Every
-// other pathname renders the 404 view instead of silently showing the homepage.
-const normalizePath = (pathname: string) => pathname.replace(/\/+$/, '') || '/'
-const isNotFound = computed(() => {
-  const path = normalizePath(window.location.pathname)
-  return path !== '/' && path !== '/index.html'
+// Client-side routes: `/` (home), `/product/<slug>`, anything else → 404.
+const isHome = computed(() => currentPath.value === '/' || currentPath.value === '/index.html')
+const productSegment = computed(() => parseProductPath(currentPath.value))
+const isNotFound = computed(() => !isHome.value && !productSegment.value)
+const KREASI_AI_UUID = '32cf5c3b-8464-4b80-a98d-9377ea63dde0'
+const KREASI_AI_SLUG = 'kreasi-ai-cuan-gila-gilaan-dari-konten-iklan-dan-avatar-ai'
+
+const isKreasiAiLanding = computed(() => {
+  const segment = productSegment.value?.toLowerCase() ?? ''
+  return (
+    segment === KREASI_AI_UUID ||
+    segment === KREASI_AI_UUID.split('-')[0] ||
+    segment === KREASI_AI_SLUG ||
+    segment.endsWith(`-${KREASI_AI_UUID.split('-')[0]}`)
+  )
 })
+
+watch(
+  [isHome, isNotFound],
+  ([home, notFound]) => {
+    if (notFound) {
+      applyNotFoundMeta(currentPath.value)
+      return
+    }
+    if (home) applyHomeMeta()
+  },
+  { immediate: true },
+)
+
 const notificationDismissed = ref(false)
 
 const isMounted = ref(false)
@@ -62,23 +89,38 @@ const typeText = () => {
   typeTimeout = setTimeout(typeText, typingSpeed.value)
 }
 
-onMounted(() => {
-  if (isNotFound.value) {
-    document.title = '404 — Halaman Tidak Ditemukan | Agung Sundoro Digital'
-    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
-    if (robots) robots.content = 'noindex, follow'
-    return
-  }
+const stopHomeAnimation = () => {
+  if (mountTimeout) clearTimeout(mountTimeout)
+  if (typeTimeout) clearTimeout(typeTimeout)
+  mountTimeout = undefined
+  typeTimeout = undefined
+  isMounted.value = false
+  currentText.value = ''
+  isDeleting.value = false
+  typingSpeed.value = 150
+}
 
+const startHomeAnimation = () => {
+  stopHomeAnimation()
   mountTimeout = setTimeout(() => {
     isMounted.value = true
   }, 100)
   typeTimeout = setTimeout(typeText, 800)
-})
+}
+
+// Start only when the homepage is visible; re-entering it from a product
+// detail or 404 view replays the entrance + typing animation cleanly.
+watch(
+  isHome,
+  (home) => {
+    if (home) startHomeAnimation()
+    else stopHomeAnimation()
+  },
+  { immediate: true },
+)
 
 onUnmounted(() => {
-  if (mountTimeout) clearTimeout(mountTimeout)
-  if (typeTimeout) clearTimeout(typeTimeout)
+  stopHomeAnimation()
 })
 </script>
 
@@ -86,9 +128,10 @@ onUnmounted(() => {
   <div
     class="relative min-h-screen bg-zinc-50 transition-colors duration-500 selection:bg-teal-100 selection:text-teal-900 dark:bg-black dark:selection:bg-teal-500/30 dark:selection:text-teal-200"
   >
-    <SectionGrid />
+    <ScrollProgress />
+    <SectionGrid v-if="!isKreasiAiLanding" />
 
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div v-if="!isKreasiAiLanding" class="fixed inset-0 overflow-hidden pointer-events-none z-0">
       <div
         class="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-teal-500/5 blur-[120px] animate-blob"
       ></div>
@@ -104,6 +147,8 @@ onUnmounted(() => {
 
     <main class="relative z-10">
       <NotFound v-if="isNotFound" />
+
+      <ProductDetail v-else-if="productSegment" :slug="productSegment" />
 
       <template v-else>
         <HeroSection

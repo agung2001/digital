@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { isCommandPaletteOpen } from '@/state'
+import { handleInternalClick } from '@/lib/router'
 
 const isScrolled = ref(false)
 const isDark = ref(false)
@@ -60,8 +61,9 @@ onUnmounted(() => {
       <!-- Left: Profile Icon / Logo -->
       <div class="flex-1 flex justify-start">
         <a
-          href="https://agungsundoro.com"
+          href="/"
           class="group relative flex items-center gap-3 transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
+          @click="handleInternalClick($event, '/')"
         >
           <div
             class="h-9 w-9 overflow-hidden rounded-full bg-zinc-100 ring-2 ring-zinc-100 dark:bg-zinc-800 dark:ring-zinc-700/50 flex items-center justify-center"
