@@ -106,7 +106,7 @@ const updateUrlParams = () => {
   const nextUrl = url.pathname + url.search + url.hash
   const currentUrl = window.location.pathname + window.location.search + window.location.hash
   if (currentUrl !== nextUrl) {
-    window.history.replaceState(null, '', nextUrl)
+    window.history.replaceState(window.history.state, '', nextUrl)
   }
 }
 

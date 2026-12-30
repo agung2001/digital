@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import type { Composition, Product } from '@/types'
 import { trackEvent } from '@/lib/analytics'
+import { handleInternalClick, navigate } from '@/lib/router'
+import { productPath } from '@/lib/productRoute'
 
 const props = defineProps<{
   product: Product
@@ -18,6 +20,15 @@ const emit = defineEmits<{
 }>()
 
 const imageError = ref(false)
+const isImageLoaded = ref(false)
+
+watch(
+  () => props.product.coverImage,
+  () => {
+    imageError.value = false
+    isImageLoaded.value = false
+  },
+)
 
 const hasComposition = computed(() => {
   const comp = props.product.composition
@@ -43,10 +54,16 @@ const compositionStats = computed(() => {
   }
 })
 
-const openProduct = (event: Event) => {
-  // Prevent redirection when clicking action buttons (Affiliate, Buy Now)
-  if ((event.target as HTMLElement).closest('a')) return
-  window.open(props.product.url, '_blank', 'noopener,noreferrer')
+const detailPath = computed(() => productPath(props.product))
+
+const handleCardClick = (event: MouseEvent) => {
+  // Let links (thumbnail, title, Affiliate, Buy) and buttons handle their own clicks.
+  if ((event.target as HTMLElement).closest('a, button')) return
+  navigate(detailPath.value)
+}
+
+const handleDetailClick = (event: MouseEvent) => {
+  handleInternalClick(event, detailPath.value)
 }
 
 const affiliateUrl = computed(() => {
@@ -69,8 +86,13 @@ const actionButtonIcon = computed(() => {
   return isLeadMagnet.value ? 'download' : 'bag-shopping'
 })
 
+const handleImageLoad = () => {
+  isImageLoaded.value = true
+}
+
 const handleImageError = () => {
   imageError.value = true
+  isImageLoaded.value = false
 }
 
 const handleAffiliateClick = () => {
@@ -91,7 +113,7 @@ const handleBuyClick = () => {
 <template>
   <div
     class="group relative flex flex-col bg-white/40 dark:bg-zinc-900/40 backdrop-blur-md rounded-2xl overflow-hidden border border-white/60 dark:border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] hover:border-teal-400/60 dark:hover:border-teal-500/50 hover:shadow-2xl hover:shadow-teal-500/15 hover:-translate-y-2 transition-all duration-500 h-full cursor-pointer"
-    @click="openProduct($event)"
+    @click="handleCardClick"
   >
     <div
       v-if="isFeatured"
@@ -127,29 +149,62 @@ const handleBuyClick = () => {
     <div
       class="w-full aspect-square relative overflow-hidden bg-zinc-200/40 dark:bg-zinc-800/40 flex-none"
     >
-      <div
-        v-if="product.coverImage && !imageError"
-        class="absolute inset-0 bg-white/10 dark:bg-black/20 transition-opacity duration-500 group-hover:bg-transparent"
-        aria-hidden="true"
-      />
-      <img
-        v-if="product.coverImage && !imageError"
-        :src="product.coverImage"
-        :alt="product.title"
-        width="600"
-        height="600"
-        :loading="priority ? 'eager' : 'lazy'"
-        :fetchpriority="priority ? 'high' : 'auto'"
-        decoding="async"
-        class="relative w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 drop-shadow-md"
-        @error="handleImageError"
-      />
-      <div
-        v-else
-        class="w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
+      <a
+        :href="detailPath"
+        class="relative z-10 block h-full w-full"
+        :aria-label="`Lihat detail ${product.title}`"
+        @click="handleDetailClick"
       >
-        <AppIcon name="box" class="text-6xl text-zinc-300 dark:text-zinc-600" />
-      </div>
+        <template v-if="product.coverImage && !imageError">
+          <div
+            class="absolute inset-0 bg-white/10 dark:bg-black/20 transition-opacity duration-500 group-hover:bg-transparent"
+            aria-hidden="true"
+          />
+          <div
+            class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
+            :class="isImageLoaded ? 'opacity-0' : 'opacity-100'"
+            aria-hidden="true"
+          >
+            <div
+              class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-200 via-zinc-100 to-zinc-200"
+              :class="isImageLoaded ? '' : 'animate-pulse'"
+            >
+              <AppIcon name="image" class="text-4xl text-zinc-300/90 dark:text-zinc-600/70" />
+            </div>
+          </div>
+          <img
+            :src="product.coverImage"
+            :alt="product.title"
+            width="600"
+            height="600"
+            :loading="priority ? 'eager' : 'lazy'"
+            :fetchpriority="priority ? 'high' : 'auto'"
+            decoding="async"
+            class="relative w-full h-full object-cover transition-all duration-500 group-hover:scale-105 drop-shadow-md"
+            :class="isImageLoaded ? 'opacity-100' : 'opacity-0'"
+            @load="handleImageLoad"
+            @error="handleImageError"
+          />
+        </template>
+        <div
+          v-else
+          class="w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
+        >
+          <AppIcon name="box" class="text-6xl text-zinc-300 dark:text-zinc-600" />
+        </div>
+
+        <span
+          class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex translate-y-2 justify-center pb-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+          aria-hidden="true"
+        >
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md"
+          >
+            Lihat Detail
+            <AppIcon name="arrow-left" class="rotate-180 text-[10px]" />
+          </span>
+        </span>
+      </a>
     </div>
 
     <div
@@ -160,7 +215,13 @@ const handleBuyClick = () => {
           class="text-zinc-900 dark:text-white text-sm font-medium leading-snug break-words tracking-tight mb-3"
           :title="product.title"
         >
-          {{ product.title }}
+          <a
+            :href="detailPath"
+            class="rounded-sm transition-colors hover:text-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 dark:hover:text-teal-400"
+            @click="handleDetailClick"
+          >
+            {{ product.title }}
+          </a>
         </h3>
 
         <!-- Score Progress Bar -->

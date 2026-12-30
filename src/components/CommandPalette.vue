@@ -3,6 +3,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
 import { isCommandPaletteOpen } from '@/state'
+import { currentPath, navigate } from '@/lib/router'
+import { productPath } from '@/lib/productRoute'
 import type { Product } from '@/types'
 
 interface PaletteItem {
@@ -14,7 +16,7 @@ interface PaletteItem {
   icon?: string
   color?: string
   thumb?: string
-  type: 'section' | 'external'
+  type: 'section' | 'product' | 'external'
   target: string
 }
 
@@ -47,7 +49,7 @@ const shortcutLabel =
     ? '⌘K'
     : 'Ctrl K'
 
-const { products, isLoading } = useMarketplace()
+const { products, isLoading, loadProducts } = useMarketplace()
 
 const inputRef = ref<HTMLInputElement | null>(null)
 const panelRef = ref<HTMLElement | null>(null)
@@ -177,8 +179,8 @@ const toProductItem = (product: Product): PaletteItem => ({
   thumb: product.coverImage,
   icon: 'box-open',
   color: '#14b8a6',
-  type: 'external',
-  target: product.url,
+  type: 'product',
+  target: productPath(product),
   keywords: [
     'produk product digital katalog',
     product.stage ?? '',
@@ -319,11 +321,10 @@ const clearQuery = () => {
 }
 
 const scrollToSection = (target: string) => {
-  // On the 404 view the homepage sections aren't mounted yet; navigate home
-  // first instead of scrolling to a selector that doesn't exist.
-  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
-  if (currentPath !== '/' && currentPath !== '/index.html') {
-    window.location.href = target === '#hero' ? '/' : `/${target}`
+  // On detail/404 views the homepage sections aren't mounted yet; navigate
+  // home first instead of scrolling to a selector that doesn't exist.
+  if (currentPath.value !== '/' && currentPath.value !== '/index.html') {
+    navigate(target === '#hero' ? '/' : `/${target}`)
     return
   }
 
@@ -355,6 +356,11 @@ const select = (item: PaletteItem | null) => {
 
   if (item.type === 'section') {
     scrollToSection(item.target)
+    return
+  }
+
+  if (item.type === 'product') {
+    navigate(item.target)
     return
   }
 
@@ -490,6 +496,9 @@ watch(isCommandPaletteOpen, async (open) => {
 
 onMounted(() => {
   window.addEventListener('keydown', onGlobalKeydown, true)
+  // Keep the palette catalog complete even on 404/detail views where the
+  // homepage product grid isn't mounted.
+  loadProducts()
 })
 
 onUnmounted(() => {

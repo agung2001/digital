@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onUnmounted } from 'vue'
 import FloatingNav from '@/components/FloatingNav.vue'
 import Footer from '@/components/Footer.vue'
 import SectionGrid from '@/components/SectionGrid.vue'
@@ -8,17 +8,31 @@ import AppIcon from '@/components/AppIcon.vue'
 import ProductsSection from '@/components/ProductsSection.vue'
 import CommandPalette from '@/components/CommandPalette.vue'
 import NotFound from '@/components/NotFound.vue'
+import ProductDetail from '@/components/ProductDetail.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
+import { currentPath } from '@/lib/router'
+import { parseProductPath } from '@/lib/productRoute'
+import { applyHomeMeta, applyNotFoundMeta } from '@/lib/meta'
 
 const { notification } = useMarketplace()
 
-// The site is a single-page app: only `/` (and the raw index) exists. Every
-// other pathname renders the 404 view instead of silently showing the homepage.
-const normalizePath = (pathname: string) => pathname.replace(/\/+$/, '') || '/'
-const isNotFound = computed(() => {
-  const path = normalizePath(window.location.pathname)
-  return path !== '/' && path !== '/index.html'
-})
+// Client-side routes: `/` (home), `/product/<slug>`, anything else → 404.
+const isHome = computed(() => currentPath.value === '/' || currentPath.value === '/index.html')
+const productSegment = computed(() => parseProductPath(currentPath.value))
+const isNotFound = computed(() => !isHome.value && !productSegment.value)
+
+watch(
+  [isHome, isNotFound],
+  ([home, notFound]) => {
+    if (notFound) {
+      applyNotFoundMeta(currentPath.value)
+      return
+    }
+    if (home) applyHomeMeta()
+  },
+  { immediate: true },
+)
+
 const notificationDismissed = ref(false)
 
 const isMounted = ref(false)
@@ -62,23 +76,38 @@ const typeText = () => {
   typeTimeout = setTimeout(typeText, typingSpeed.value)
 }
 
-onMounted(() => {
-  if (isNotFound.value) {
-    document.title = '404 — Halaman Tidak Ditemukan | Agung Sundoro Digital'
-    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
-    if (robots) robots.content = 'noindex, follow'
-    return
-  }
+const stopHomeAnimation = () => {
+  if (mountTimeout) clearTimeout(mountTimeout)
+  if (typeTimeout) clearTimeout(typeTimeout)
+  mountTimeout = undefined
+  typeTimeout = undefined
+  isMounted.value = false
+  currentText.value = ''
+  isDeleting.value = false
+  typingSpeed.value = 150
+}
 
+const startHomeAnimation = () => {
+  stopHomeAnimation()
   mountTimeout = setTimeout(() => {
     isMounted.value = true
   }, 100)
   typeTimeout = setTimeout(typeText, 800)
-})
+}
+
+// Start only when the homepage is visible; re-entering it from a product
+// detail or 404 view replays the entrance + typing animation cleanly.
+watch(
+  isHome,
+  (home) => {
+    if (home) startHomeAnimation()
+    else stopHomeAnimation()
+  },
+  { immediate: true },
+)
 
 onUnmounted(() => {
-  if (mountTimeout) clearTimeout(mountTimeout)
-  if (typeTimeout) clearTimeout(typeTimeout)
+  stopHomeAnimation()
 })
 </script>
 
@@ -104,6 +133,8 @@ onUnmounted(() => {
 
     <main class="relative z-10">
       <NotFound v-if="isNotFound" />
+
+      <ProductDetail v-else-if="productSegment" :slug="productSegment" />
 
       <template v-else>
         <HeroSection
