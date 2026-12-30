@@ -4,9 +4,9 @@ const currentYear = new Date().getFullYear()
 
 <template>
   <footer>
-    <div class="border-t border-zinc-100 pb-16 pt-10 dark:border-zinc-700/40">
+    <div class="border-t border-zinc-200/60 py-5 dark:border-white/10">
       <div class="flex items-center justify-center">
-        <p class="text-sm text-zinc-400 dark:text-zinc-500">
+        <p class="text-xs text-zinc-400 dark:text-zinc-500">
           &copy; {{ currentYear }}
           <a
             href="https://agungsundoro.com"

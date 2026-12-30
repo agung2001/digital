@@ -5,6 +5,8 @@ import AppIcon from './AppIcon.vue'
 const props = defineProps<{
   /** Limit the marquee to specific tool types (e.g. tools actually taught in a course). */
   include?: string[]
+  /** Hide the "Ekosistem & Tools AI yang Digunakan" heading. */
+  hideHeading?: boolean
 }>()
 
 const marqueeTools = [
@@ -115,18 +117,18 @@ const doubleMarqueeTools = computed(() => [...visibleTools.value, ...visibleTool
 
 <template>
   <div>
-    <div class="flex items-center justify-center gap-3 mb-5">
+    <div v-if="!hideHeading" class="flex items-center justify-center gap-3 mb-5">
       <div
-        class="h-px w-8 sm:w-16 bg-gradient-to-r from-transparent to-zinc-300 dark:to-zinc-700"
+        class="h-px w-8 sm:w-16 bg-gradient-to-r from-transparent to-white/70 dark:to-white/20"
       ></div>
       <p
-        class="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-zinc-400 dark:text-zinc-500 flex items-center gap-2"
+        class="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-zinc-500 dark:text-zinc-300 flex items-center gap-2"
       >
         <AppIcon name="bolt" class="text-teal-500 text-[10px]" />
         Ekosistem &amp; Tools AI yang Digunakan
       </p>
       <div
-        class="h-px w-8 sm:w-16 bg-gradient-to-l from-transparent to-zinc-300 dark:to-zinc-700"
+        class="h-px w-8 sm:w-16 bg-gradient-to-l from-transparent to-white/70 dark:to-white/20"
       ></div>
     </div>
 
@@ -137,7 +139,7 @@ const doubleMarqueeTools = computed(() => [...visibleTools.value, ...visibleTool
           v-for="(tool, idx) in doubleMarqueeTools"
           :key="`${tool.name}-${idx}`"
           :aria-hidden="idx >= visibleTools.length"
-          class="group flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white/70 dark:bg-zinc-900/70 border border-zinc-200/80 dark:border-zinc-800/80 backdrop-blur-md shadow-sm transition-all duration-300 hover:scale-[1.03] cursor-pointer whitespace-nowrap"
+          class="group flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white/35 dark:bg-white/[0.05] border border-white/60 dark:border-white/10 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.78),0_14px_34px_-20px_rgba(13,148,136,0.4)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_14px_34px_-20px_rgba(0,0,0,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.03] cursor-pointer whitespace-nowrap"
           :class="tool.glowClass"
         >
           <div

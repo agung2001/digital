@@ -112,7 +112,7 @@ const handleBuyClick = () => {
 
 <template>
   <div
-    class="group relative flex flex-col bg-white/40 dark:bg-zinc-900/40 backdrop-blur-md rounded-2xl overflow-hidden border border-white/60 dark:border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] hover:border-teal-400/60 dark:hover:border-teal-500/50 hover:shadow-2xl hover:shadow-teal-500/15 hover:-translate-y-2 transition-all duration-500 h-full cursor-pointer"
+    class="group relative flex flex-col bg-white/30 dark:bg-white/[0.05] backdrop-blur-2xl rounded-[1.6rem] overflow-hidden border border-white/55 dark:border-white/10 shadow-[0_22px_55px_-28px_rgba(13,148,136,0.38),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[0_22px_55px_-28px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.1)] hover:border-teal-400/55 dark:hover:border-teal-400/35 hover:shadow-[0_28px_65px_-24px_rgba(13,148,136,0.5),inset_0_1px_0_rgba(255,255,255,0.9)] dark:hover:shadow-[0_28px_65px_-24px_rgba(0,0,0,0.9),0_0_0_1px_rgba(45,212,191,0.1),inset_0_1px_0_rgba(255,255,255,0.16)] hover:-translate-y-2 transition-all duration-500 h-full cursor-pointer"
     @click="handleCardClick"
   >
     <div
@@ -143,7 +143,7 @@ const handleBuyClick = () => {
     </div>
 
     <div
-      class="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-cyan-500/5 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl pointer-events-none z-10"
+      class="absolute inset-0 bg-gradient-to-br from-teal-500/15 via-cyan-500/10 to-blue-500/15 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[1.6rem] pointer-events-none z-10"
     ></div>
 
     <div
@@ -205,7 +205,7 @@ const handleBuyClick = () => {
     </div>
 
     <div
-      class="bg-white/30 dark:bg-zinc-900/30 backdrop-blur-md border-t border-white/40 dark:border-white/10 flex flex-col justify-between flex-1"
+      class="bg-white/20 dark:bg-white/[0.03] backdrop-blur-xl border-t border-white/50 dark:border-white/10 flex flex-col justify-between flex-1"
     >
       <div class="p-4 flex-1 flex flex-col justify-between">
         <h3
@@ -302,7 +302,7 @@ const handleBuyClick = () => {
           rel="noopener noreferrer"
           @click.stop="handleAffiliateClick"
           aria-label="Lihat tautan afiliasi"
-          class="flex-1 whitespace-nowrap py-2.5 px-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-xs bg-white/50 dark:bg-zinc-800/40 hover:bg-cyan-600 hover:text-white dark:hover:bg-cyan-500 dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-200 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-700/50 hover:border-cyan-500/50 dark:hover:border-cyan-400/50 shadow-sm hover:shadow-md hover:shadow-cyan-500/20 active:scale-98"
+          class="flex-1 whitespace-nowrap py-2.5 px-3 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-xs bg-white/35 dark:bg-white/[0.05] hover:bg-cyan-600 hover:text-white dark:hover:bg-cyan-500 dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-200 backdrop-blur-xl border border-white/55 dark:border-white/10 hover:border-cyan-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:shadow-md hover:shadow-cyan-500/20 active:scale-98"
         >
           <AppIcon name="link" class="text-base flex-shrink-0" />
           Affiliate
