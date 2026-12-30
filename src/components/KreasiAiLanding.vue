@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, type Directive } from 'vue'
 import AppIcon from './AppIcon.vue'
 import AnimatedNumber from './AnimatedNumber.vue'
 import VideoFacade from './VideoFacade.vue'
+import TheSvgIcon from './TheSvgIcon.vue'
 import Product from './Product.vue'
 import ToolsMarquee from './ToolsMarquee.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
@@ -36,6 +37,121 @@ const scrollToId = (id: string) => {
     block: 'start',
   })
 }
+
+/* ------------------------------------------------------------------ */
+/* Hero: interactive glass background                                  */
+/* ------------------------------------------------------------------ */
+
+const heroRef = ref<HTMLElement | null>(null)
+const heroPointer = ref({ x: 0, y: 0, px: 0, py: 0, active: false })
+let heroRaf = 0
+let pendingHeroPointer: { x: number; y: number; px: number; py: number } | null = null
+
+const commitHeroPointer = () => {
+  heroRaf = 0
+  if (!pendingHeroPointer) return
+  heroPointer.value = { ...pendingHeroPointer, active: true }
+  pendingHeroPointer = null
+}
+
+const handleHeroMove = (event: PointerEvent) => {
+  if (event.pointerType === 'touch' || prefersReducedMotion()) return
+  const el = heroRef.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  if (rect.width === 0 || rect.height === 0) return
+  const px = event.clientX - rect.left
+  const py = event.clientY - rect.top
+  const x = Math.max(-1, Math.min(1, (px / rect.width) * 2 - 1))
+  const y = Math.max(-1, Math.min(1, (py / rect.height) * 2 - 1))
+  pendingHeroPointer = { x, y, px, py }
+  if (!heroRaf) heroRaf = requestAnimationFrame(commitHeroPointer)
+}
+
+const resetHeroPointer = () => {
+  if (heroRaf) {
+    cancelAnimationFrame(heroRaf)
+    heroRaf = 0
+  }
+  pendingHeroPointer = null
+  heroPointer.value = { x: 0, y: 0, px: 0, py: 0, active: false }
+}
+
+const parallaxStyle = (depthX: number, depthY: number) => ({
+  transform: `translate3d(${(heroPointer.value.x * depthX).toFixed(2)}px, ${(
+    heroPointer.value.y * depthY
+  ).toFixed(2)}px, 0)`,
+})
+
+const spotlightStyle = computed(() => ({
+  transform: `translate3d(${(heroPointer.value.px - 360).toFixed(1)}px, ${(
+    heroPointer.value.py - 360
+  ).toFixed(1)}px, 0)`,
+  opacity: heroPointer.value.active ? 1 : 0,
+}))
+
+const heroTools = [
+  {
+    id: 'chatgpt',
+    label: 'ChatGPT',
+    iconClass: 'text-zinc-900 dark:text-white',
+    aura: 'bg-emerald-400/35',
+    position: 'left-[4%] top-[23%]',
+    depthX: 34,
+    depthY: 22,
+    delay: '0s',
+  },
+  {
+    id: 'claude',
+    label: 'Claude',
+    iconClass: '',
+    aura: 'bg-orange-400/35',
+    position: 'right-[4%] top-[20%]',
+    depthX: -30,
+    depthY: 20,
+    delay: '-2.4s',
+  },
+  {
+    id: 'obsidian',
+    label: 'Obsidian',
+    iconClass: 'text-[#7C3AED] dark:text-[#A78BFA]',
+    aura: 'bg-violet-500/35',
+    position: 'left-[11%] top-[56%]',
+    depthX: 24,
+    depthY: -16,
+    delay: '-4.1s',
+  },
+  {
+    id: 'gemini',
+    label: 'Gemini',
+    iconClass: '',
+    aura: 'bg-purple-400/35',
+    position: 'right-[11%] top-[54%]',
+    depthX: -26,
+    depthY: -18,
+    delay: '-1.2s',
+  },
+  {
+    id: 'midjourney',
+    label: 'Midjourney',
+    iconClass: 'text-zinc-900 dark:text-white',
+    aura: 'bg-sky-400/30',
+    position: 'left-[5%] bottom-[12%]',
+    depthX: 38,
+    depthY: -24,
+    delay: '-5.6s',
+  },
+  {
+    id: 'canva',
+    label: 'Canva',
+    iconClass: '',
+    aura: 'bg-cyan-400/35',
+    position: 'right-[5%] bottom-[13%]',
+    depthX: -34,
+    depthY: -22,
+    delay: '-3.3s',
+  },
+]
 
 /* ------------------------------------------------------------------ */
 /* Scroll reveal directive                                             */
@@ -194,44 +310,6 @@ const galleryImages = [
     caption: 'Dari prompt jadi materi iklan dan branding yang siap dipakai.',
   },
 ]
-
-/* Poster carousel in the hero */
-const currentSlide = ref(0)
-const isCarouselPaused = ref(false)
-const CAROUSEL_INTERVAL = 4200
-let carouselTimer: ReturnType<typeof setInterval> | undefined
-
-const stopCarousel = () => {
-  if (carouselTimer) {
-    clearInterval(carouselTimer)
-    carouselTimer = undefined
-  }
-}
-
-const startCarousel = () => {
-  stopCarousel()
-  if (prefersReducedMotion() || galleryImages.length <= 1) return
-  carouselTimer = setInterval(() => {
-    if (isCarouselPaused.value) return
-    currentSlide.value = (currentSlide.value + 1) % galleryImages.length
-  }, CAROUSEL_INTERVAL)
-}
-
-const goToSlide = (index: number) => {
-  const total = galleryImages.length
-  currentSlide.value = ((index % total) + total) % total
-  if (!isCarouselPaused.value) startCarousel()
-}
-
-const stepCarousel = (delta: number) => goToSlide(currentSlide.value + delta)
-
-const pauseCarousel = () => {
-  isCarouselPaused.value = true
-}
-
-const resumeCarousel = () => {
-  isCarouselPaused.value = false
-}
 
 const curriculumModules = [
   {
@@ -578,7 +656,6 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', handleKeydown)
   updateScroll()
-  startCarousel()
 
   if (statsRef.value) {
     if (typeof IntersectionObserver === 'undefined') {
@@ -611,8 +688,8 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', handleKeydown)
-  stopCarousel()
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
+  if (heroRaf) cancelAnimationFrame(heroRaf)
   statsObserver?.disconnect()
   finalCtaObserver?.disconnect()
   if (lightboxIndex.value !== null) document.body.style.overflow = priorOverflow
@@ -630,253 +707,259 @@ onUnmounted(() => {
     </div>
 
     <!-- ============================== HERO ============================== -->
-    <section id="hero-kreasi" class="relative overflow-hidden pb-16 pt-28 sm:pb-24 sm:pt-36">
-      <div
-        class="pointer-events-none absolute top-6 left-1/2 -z-10 h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-teal-500/20 via-cyan-500/10 to-blue-500/5 blur-[120px] sm:h-[560px] sm:w-[820px]"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="pointer-events-none absolute -left-32 top-1/3 -z-10 h-72 w-72 rounded-full bg-amber-400/10 blur-[100px]"
-        aria-hidden="true"
-      ></div>
-
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <section
+      id="hero-kreasi"
+      ref="heroRef"
+      class="relative isolate flex min-h-[calc(100vh-2rem)] items-center overflow-hidden pb-20 pt-32 sm:pb-24 sm:pt-36"
+      @pointermove="handleHeroMove"
+      @pointerleave="resetHeroPointer"
+    >
+      <!-- Interactive glass background -->
+      <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <!-- Base tint -->
         <div
-          class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-12 xl:gap-16"
+          class="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_36%,rgba(20,184,166,0.16),transparent_72%)] dark:bg-[radial-gradient(ellipse_75%_55%_at_50%_36%,rgba(20,184,166,0.2),transparent_72%)]"
+        ></div>
+
+        <!-- Aurora blobs with pointer parallax -->
+        <div class="absolute -left-24 top-6 h-80 w-80" :style="parallaxStyle(30, 18)">
+          <div
+            class="h-full w-full animate-blob rounded-full bg-teal-500/25 blur-[100px] dark:bg-teal-500/20"
+          ></div>
+        </div>
+        <div class="absolute -right-24 top-[16%] h-96 w-96" :style="parallaxStyle(-26, 14)">
+          <div
+            class="animation-delay-2000 h-full w-full animate-blob rounded-full bg-blue-500/20 blur-[110px] dark:bg-blue-500/20"
+          ></div>
+        </div>
+        <div class="absolute -bottom-16 left-[22%] h-72 w-72" :style="parallaxStyle(20, -22)">
+          <div
+            class="animation-delay-4000 h-full w-full animate-blob rounded-full bg-amber-400/20 blur-[100px] dark:bg-amber-400/15"
+          ></div>
+        </div>
+
+        <!-- Rotating conic glass vortex -->
+        <div
+          class="hero-vortex absolute left-1/2 top-1/2 h-[620px] w-[620px] rounded-full opacity-50 dark:opacity-70 sm:h-[840px] sm:w-[840px]"
+        ></div>
+
+        <!-- Fine grid overlay -->
+        <div
+          class="absolute inset-0 bg-[linear-gradient(to_right,rgba(20,184,166,0.10)_1px,transparent_1px),linear-gradient(to_bottom,rgba(20,184,166,0.10)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_75%_60%_at_50%_45%,#000_25%,transparent_78%)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.08)_1px,transparent_1px)]"
+        ></div>
+
+        <!-- Pointer spotlight -->
+        <div
+          class="hero-spotlight absolute left-0 top-0 h-[720px] w-[720px] rounded-full blur-[80px] will-change-transform"
+          :style="spotlightStyle"
+        ></div>
+
+        <!-- Orbit rings -->
+        <svg
+          class="absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 text-teal-500 opacity-80 sm:h-[740px] sm:w-[740px]"
+          viewBox="0 0 760 760"
+          fill="none"
         >
-          <!-- Left: copy -->
-          <div class="vault-card-animate text-center lg:text-left">
-            <div
-              class="inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-white/80 px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-sm backdrop-blur-md dark:border-teal-500/30 dark:bg-zinc-900/80 dark:text-zinc-300"
+          <defs>
+            <linearGradient
+              id="hero-orbit-gradient"
+              x1="120"
+              y1="80"
+              x2="640"
+              y2="680"
+              gradientUnits="userSpaceOnUse"
             >
-              <span class="relative flex h-2 w-2">
-                <span
-                  class="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-400 opacity-75"
-                ></span>
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-teal-500"></span>
-              </span>
-              Kelas AI Lengkap · Dari Nol Sampai Mahir
-            </div>
+              <stop stop-color="#2dd4bf" stop-opacity="0.75" />
+              <stop offset="0.4" stop-color="#38bdf8" stop-opacity="0.5" />
+              <stop offset="0.75" stop-color="#818cf8" stop-opacity="0.45" />
+              <stop offset="1" stop-color="#fbbf24" stop-opacity="0.6" />
+            </linearGradient>
+          </defs>
+          <circle cx="380" cy="380" r="340" stroke="currentColor" stroke-opacity="0.18" />
+          <circle
+            cx="380"
+            cy="380"
+            r="322"
+            stroke="url(#hero-orbit-gradient)"
+            stroke-width="1.3"
+            stroke-dasharray="3 12"
+            class="hero-ring-ccw"
+          />
+          <circle
+            cx="380"
+            cy="380"
+            r="236"
+            stroke="url(#hero-orbit-gradient)"
+            stroke-width="1.4"
+            stroke-dasharray="28 18"
+            class="hero-ring-cw"
+            opacity="0.85"
+          />
+          <circle cx="380" cy="380" r="150" stroke="currentColor" stroke-opacity="0.15" />
+          <circle cx="380" cy="58" r="4" fill="#2dd4bf" opacity="0.85" />
+          <circle cx="642" cy="520" r="3" fill="#fbbf24" opacity="0.75" />
+          <circle cx="112" cy="540" r="3.5" fill="#38bdf8" opacity="0.75" />
+        </svg>
 
-            <h1
-              class="mx-auto mt-6 max-w-xl text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl lg:mx-0 lg:text-[3.5rem]"
-            >
-              Jadi
-              <span
-                class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-transparent"
-                >AI Wizard</span
-              ><br class="hidden sm:block" />
-              yang
-              <span
-                class="animate-gradient-shift bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent"
-                >Panen Cuan</span
-              >.
-            </h1>
+        <!-- Floating glass panes -->
+        <div
+          class="absolute -left-16 top-[18%] hidden h-56 w-56 lg:block"
+          :style="parallaxStyle(-20, -12)"
+        >
+          <div
+            class="h-full w-full rotate-[16deg] rounded-[2.6rem] border border-white/50 bg-gradient-to-br from-white/45 via-white/10 to-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_30px_80px_-30px_rgba(13,148,136,0.35)] backdrop-blur-2xl dark:border-white/10 dark:from-white/10 dark:via-white/[0.02] dark:to-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_30px_80px_-30px_rgba(0,0,0,0.8)]"
+          ></div>
+        </div>
+        <div
+          class="absolute -right-16 bottom-[10%] hidden h-64 w-64 lg:block"
+          :style="parallaxStyle(24, 16)"
+        >
+          <div
+            class="h-full w-full -rotate-[18deg] rounded-[2.8rem] border border-white/50 bg-gradient-to-tl from-white/40 via-white/10 to-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_30px_80px_-30px_rgba(13,148,136,0.35)] backdrop-blur-2xl dark:border-white/10 dark:from-white/[0.07] dark:via-white/[0.02] dark:to-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_30px_80px_-30px_rgba(0,0,0,0.8)]"
+          ></div>
+        </div>
 
-            <p
-              class="mx-auto mt-6 max-w-lg text-base leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-lg lg:mx-0"
-            >
-              Kuasai AI dari teks, gambar, iklan, sampai avatar — lewat 5 modul inti, 7.500+ prompt,
-              dan 23 modul aset siap pakai. Diajarin sampai bisa.
-            </p>
+        <!-- Floating glass logo orbs (thesvg icons) -->
+        <div
+          v-for="tool in heroTools"
+          :key="`orb-${tool.id}`"
+          class="absolute hidden lg:block"
+          :class="tool.position"
+          :style="parallaxStyle(tool.depthX, tool.depthY)"
+        >
+          <div
+            class="hero-orb-float relative flex h-[72px] w-[72px] items-center justify-center rounded-[1.6rem] border border-white/60 bg-white/35 shadow-[0_16px_40px_-12px_rgba(13,148,136,0.45),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl dark:border-white/15 dark:bg-white/[0.07] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.16)] xl:h-20 xl:w-20"
+            :style="{ animationDelay: tool.delay }"
+          >
+            <span
+              class="absolute -inset-3 -z-10 rounded-full opacity-70 blur-xl"
+              :class="tool.aura"
+            ></span>
+            <span
+              class="absolute inset-x-2 top-0 h-px rounded-full bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/30"
+            ></span>
+            <TheSvgIcon :name="tool.id" class="h-7 w-7 xl:h-8 xl:w-8" :class="tool.iconClass" />
+          </div>
+        </div>
+      </div>
 
-            <div
-              class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start"
-            >
-              <a
-                :href="checkoutUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="group inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-teal-500 via-teal-600 to-cyan-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-teal-400 hover:via-teal-500 hover:to-cyan-500 hover:shadow-teal-500/40 active:translate-y-0 sm:text-base"
-                @click="trackCta"
-              >
-                <AppIcon name="bag-shopping" class="text-sm" />
-                <span>Ambil Kreasi AI Sekarang</span>
-                <AppIcon
-                  name="arrow-left"
-                  class="rotate-180 text-xs transition-transform group-hover:translate-x-0.5"
-                />
-              </a>
-              <a
-                href="#kurikulum"
-                class="inline-flex items-center justify-center gap-2 rounded-full border border-zinc-200/80 bg-white/80 px-6 py-3.5 text-sm font-medium text-zinc-700 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500/40 hover:bg-white hover:text-teal-700 dark:border-zinc-700/80 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-teal-400/40 dark:hover:bg-zinc-900 dark:hover:text-teal-300"
-                @click.prevent="scrollToId('kurikulum')"
-              >
-                <span>Intip Kurikulum</span>
-                <AppIcon name="arrow-down" class="text-[11px]" />
-              </a>
-            </div>
+      <!-- Foreground: glass panel with headline -->
+      <div class="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6">
+        <div
+          class="vault-card-animate relative mx-auto max-w-4xl overflow-hidden rounded-[2.25rem] border border-white/55 bg-white/35 px-5 py-10 text-center shadow-[0_30px_90px_-30px_rgba(13,148,136,0.35),inset_0_1px_0_0_rgba(255,255,255,0.85)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.055] dark:shadow-[0_30px_90px_-30px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.12)] sm:rounded-[2.75rem] sm:px-10 sm:py-14"
+        >
+          <!-- Glass sheen -->
+          <div
+            class="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/30"
+            aria-hidden="true"
+          ></div>
+          <div
+            class="pointer-events-none absolute -top-24 left-1/2 h-48 w-3/4 -translate-x-1/2 rounded-full bg-white/50 blur-3xl dark:bg-white/10"
+            aria-hidden="true"
+          ></div>
 
-            <!-- Offer strip -->
-            <div
-              class="mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-zinc-200/70 bg-white/60 px-4 py-3 shadow-sm backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-900/50 lg:justify-start"
-            >
+          <div
+            class="relative inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/45 px-3.5 py-1.5 text-[11px] font-semibold text-zinc-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.07] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] sm:text-xs"
+          >
+            <span class="relative flex h-2 w-2">
               <span
-                class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-xl font-black tracking-tight text-transparent sm:text-2xl"
-                >{{ PRICE }}</span
-              >
-              <span class="text-xs font-medium text-zinc-400 line-through dark:text-zinc-500">
-                {{ ORIGINAL_PRICE }}
-              </span>
-              <span
-                class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300"
-              >
-                Hemat {{ DISCOUNT }}
-              </span>
-              <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                Sekali bayar · akses selamanya
-              </span>
-            </div>
+                class="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-400 opacity-75"
+              ></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-teal-500"></span>
+            </span>
+            Kelas AI Lengkap · Dari Nol Sampai Mahir
           </div>
 
-          <!-- Right: YouTube VSL + poster carousel showcase -->
-          <div
-            class="relative mx-auto w-full max-w-[520px] vault-card-animate"
-            style="animation-delay: 140ms"
+          <h1
+            class="relative mx-auto mt-7 max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-6xl lg:text-7xl"
           >
-            <div
-              class="pointer-events-none absolute -inset-8 -z-10 rounded-[3rem] bg-gradient-to-tr from-teal-500/25 via-cyan-500/10 to-blue-500/15 blur-3xl"
-              aria-hidden="true"
-            ></div>
+            Jadi
+            <span
+              class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-transparent"
+              >AI Wizard</span
+            ><br class="hidden sm:block" />
+            yang
+            <span
+              class="animate-gradient-shift bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent"
+              >Panen Cuan</span
+            >.
+          </h1>
 
-            <!-- Floating chips -->
-            <div
-              class="pointer-events-none absolute -top-5 right-4 z-20 hidden animate-float items-center gap-2 rounded-2xl border border-zinc-200/70 bg-white/85 px-3 py-2 shadow-xl shadow-zinc-900/10 backdrop-blur-md dark:border-zinc-700/70 dark:bg-zinc-900/85 sm:flex"
-              aria-hidden="true"
+          <p
+            class="relative mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-lg"
+          >
+            Kuasai AI dari teks, gambar, iklan, sampai avatar — lewat 5 modul inti, 7.500+ prompt,
+            dan 23 modul aset siap pakai. Diajarin sampai bisa.
+          </p>
+
+          <div
+            class="relative mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center"
+          >
+            <a
+              :href="checkoutUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-teal-500 via-teal-600 to-cyan-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-teal-400 hover:via-teal-500 hover:to-cyan-500 hover:shadow-teal-500/40 active:translate-y-0 sm:text-base"
+              @click="trackCta"
             >
-              <span
-                class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400"
-              >
-                <AppIcon name="bolt" class="text-[11px]" />
-              </span>
-              <span class="text-left">
-                <span
-                  class="block text-[10px] font-bold leading-none text-zinc-900 dark:text-zinc-100"
-                  >7.500+ Prompt</span
-                >
-                <span class="mt-0.5 block text-[9px] font-medium text-zinc-500 dark:text-zinc-400"
-                  >Siap copas</span
-                >
-              </span>
-            </div>
-            <div
-              class="pointer-events-none absolute -top-5 left-4 z-20 hidden animate-float items-center gap-2 rounded-2xl border border-zinc-200/70 bg-white/85 px-3 py-2 shadow-xl shadow-zinc-900/10 backdrop-blur-md dark:border-zinc-700/70 dark:bg-zinc-900/85 sm:flex"
-              style="animation-delay: 1.6s"
-              aria-hidden="true"
+              <AppIcon name="bag-shopping" class="text-sm" />
+              <span>Ambil Kreasi AI Sekarang</span>
+              <AppIcon
+                name="arrow-left"
+                class="rotate-180 text-xs transition-transform group-hover:translate-x-0.5"
+              />
+            </a>
+            <a
+              href="#kurikulum"
+              class="inline-flex items-center justify-center gap-2 rounded-full border border-white/60 bg-white/45 px-6 py-3.5 text-sm font-medium text-zinc-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500/40 hover:bg-white/70 hover:text-teal-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] dark:hover:border-teal-400/40 dark:hover:bg-white/[0.1] dark:hover:text-teal-300"
+              @click.prevent="scrollToId('kurikulum')"
             >
+              <span>Intip Kurikulum</span>
+              <AppIcon name="arrow-down" class="text-[11px]" />
+            </a>
+          </div>
+
+          <!-- Offer strip -->
+          <div
+            class="relative mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl border border-white/55 bg-white/40 px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+          >
+            <span
+              class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-xl font-black tracking-tight text-transparent sm:text-2xl"
+              >{{ PRICE }}</span
+            >
+            <span class="text-xs font-medium text-zinc-400 line-through dark:text-zinc-500">
+              {{ ORIGINAL_PRICE }}
+            </span>
+            <span
+              class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300"
+            >
+              Hemat {{ DISCOUNT }}
+            </span>
+            <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              Sekali bayar · akses selamanya
+            </span>
+          </div>
+
+          <!-- Tools dock -->
+          <div class="relative mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            <span
+              class="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400"
+              >Tools di kelas</span
+            >
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
               <span
-                class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                v-for="tool in heroTools"
+                :key="`dock-${tool.id}`"
+                class="group relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/60 bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_6px_18px_-8px_rgba(13,148,136,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:border-teal-500/40 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                :title="tool.label"
               >
-                <AppIcon name="box-open" class="text-[11px]" />
-              </span>
-              <span class="text-left">
+                <TheSvgIcon :name="tool.id" class="h-4 w-4" :class="tool.iconClass" />
                 <span
-                  class="block text-[10px] font-bold leading-none text-zinc-900 dark:text-zinc-100"
-                  >23 Modul Aset</span
+                  class="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-zinc-900/90 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover:-translate-y-0.5 group-hover:opacity-100 dark:bg-zinc-800/95"
                 >
-                <span class="mt-0.5 block text-[9px] font-medium text-zinc-500 dark:text-zinc-400"
-                  >Tinggal pakai</span
-                >
+                  {{ tool.label }}
+                </span>
               </span>
-            </div>
-
-            <div class="relative space-y-4">
-              <!-- YouTube VSL -->
-              <div
-                class="rounded-3xl border border-white/60 bg-white/70 p-2 shadow-2xl shadow-zinc-900/15 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/75 dark:shadow-black/50"
-              >
-                <VideoFacade
-                  video-id="yZGCw34fC3Y"
-                  title="Tonton VSL Kreasi AI"
-                  eyebrow="VSL Kreasi AI"
-                />
-              </div>
-
-              <!-- Poster carousel -->
-              <div
-                class="group relative overflow-hidden rounded-3xl border border-white/60 bg-white/70 p-2 shadow-2xl shadow-zinc-900/15 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/75 dark:shadow-black/50"
-                @pointerenter="pauseCarousel"
-                @pointerleave="resumeCarousel"
-              >
-                <div class="relative aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-zinc-900">
-                  <button
-                    v-for="(slide, index) in galleryImages"
-                    :key="slide.src"
-                    type="button"
-                    class="absolute inset-0 cursor-zoom-in transition-all duration-700 ease-out"
-                    :class="
-                      index === currentSlide
-                        ? 'z-10 scale-100 opacity-100'
-                        : 'z-0 scale-[1.06] opacity-0'
-                    "
-                    :aria-label="`Lihat poster ${slide.label}`"
-                    :aria-hidden="index !== currentSlide"
-                    :tabindex="index === currentSlide ? 0 : -1"
-                    @click="openLightbox(index)"
-                  >
-                    <img
-                      :src="slide.src"
-                      :alt="slide.label"
-                      width="1200"
-                      height="1200"
-                      loading="eager"
-                      decoding="async"
-                      class="h-full w-full object-cover"
-                      :class="index === currentSlide ? 'animate-kenburns' : ''"
-                    />
-                    <span
-                      class="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/15 to-transparent"
-                      aria-hidden="true"
-                    ></span>
-                    <span
-                      class="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3.5 pr-24"
-                    >
-                      <span class="min-w-0 text-left">
-                        <span class="block text-xs font-bold text-white sm:text-sm">
-                          {{ slide.label }}
-                        </span>
-                        <span class="mt-0.5 block line-clamp-1 text-[10px] text-zinc-300">
-                          {{ slide.caption }}
-                        </span>
-                      </span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="absolute left-2.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-zinc-950/50 text-white backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-teal-500/90"
-                    aria-label="Poster sebelumnya"
-                    @click.stop="stepCarousel(-1)"
-                  >
-                    <AppIcon name="chevron-right" class="rotate-180 text-[10px]" />
-                  </button>
-                  <button
-                    type="button"
-                    class="absolute right-2.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-zinc-950/50 text-white backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-teal-500/90"
-                    aria-label="Poster berikutnya"
-                    @click.stop="stepCarousel(1)"
-                  >
-                    <AppIcon name="chevron-right" class="text-[10px]" />
-                  </button>
-
-                  <div class="absolute bottom-3.5 right-3.5 z-20 flex items-center gap-1.5">
-                    <button
-                      v-for="(slide, index) in galleryImages"
-                      :key="`dot-${slide.src}`"
-                      type="button"
-                      class="h-1.5 cursor-pointer rounded-full transition-all duration-500"
-                      :class="
-                        index === currentSlide
-                          ? 'w-6 bg-white shadow-[0_0_8px_rgba(255,255,255,0.7)]'
-                          : 'w-1.5 bg-white/45 hover:bg-white/80'
-                      "
-                      :aria-label="`Tampilkan poster ${index + 1}: ${slide.label}`"
-                      :aria-current="index === currentSlide ? 'true' : undefined"
-                      @click.stop="goToSlide(index)"
-                    ></button>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -1971,21 +2054,81 @@ onUnmounted(() => {
   transform: scale(0.96);
 }
 
-@keyframes kenburns {
+.hero-spotlight {
+  background: radial-gradient(
+    circle,
+    rgba(45, 212, 191, 0.28) 0%,
+    rgba(56, 189, 248, 0.12) 35%,
+    transparent 68%
+  );
+  transition: opacity 0.5s ease;
+}
+
+.hero-vortex {
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    rgba(20, 184, 166, 0.38) 52deg,
+    transparent 108deg,
+    rgba(56, 189, 248, 0.32) 168deg,
+    transparent 224deg,
+    rgba(251, 191, 36, 0.26) 288deg,
+    transparent 348deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 44%, black 58%, transparent 86%);
+  mask-image: radial-gradient(circle, transparent 44%, black 58%, transparent 86%);
+  animation: hero-vortex-spin 34s linear infinite;
+}
+
+@keyframes hero-vortex-spin {
   from {
-    transform: scale(1.02);
+    transform: translate(-50%, -50%) rotate(0deg);
   }
   to {
-    transform: scale(1.12);
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
-.animate-kenburns {
-  animation: kenburns 5.6s ease-out both;
+@keyframes hero-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-ring-cw,
+.hero-ring-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hero-ring-cw {
+  animation: hero-ring-spin 42s linear infinite;
+}
+
+.hero-ring-ccw {
+  animation: hero-ring-spin 28s linear infinite reverse;
+}
+
+@keyframes hero-orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(4deg);
+  }
+}
+
+.hero-orb-float {
+  animation: hero-orb-float 9s ease-in-out infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-kenburns {
+  .hero-vortex,
+  .hero-ring-cw,
+  .hero-ring-ccw,
+  .hero-orb-float {
     animation: none;
   }
 
