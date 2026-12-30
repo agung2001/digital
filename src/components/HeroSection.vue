@@ -32,11 +32,7 @@ const scrollToProducts = () => {
     ></div>
 
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <div
-        class="text-center"
-        :class="isMounted ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
-        style="transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1)"
-      >
+      <div class="text-center">
         <!-- Top Announcement Badge -->
         <div
           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-zinc-900/80 border border-teal-500/20 dark:border-teal-500/30 backdrop-blur-md shadow-sm mb-6 hover:border-teal-500/40 transition-all duration-300"
@@ -57,13 +53,16 @@ const scrollToProducts = () => {
           class="text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl md:text-6xl lg:text-7xl mb-5 leading-[1.12]"
         >
           Agung Sundoro
+          <span class="sr-only"> — Kelas &amp; Aset Digital Premium</span>
           <br />
           <span
             class="text-transparent bg-clip-text bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 animate-gradient-shift"
+            aria-hidden="true"
             >{{ currentText }}</span
           >
           <span
             class="inline-block w-[3px] sm:w-[4px] h-9 sm:h-12 lg:h-14 bg-teal-500 ml-1 sm:ml-1.5 animate-pulse align-middle rounded-full"
+            aria-hidden="true"
           ></span>
         </h1>
 

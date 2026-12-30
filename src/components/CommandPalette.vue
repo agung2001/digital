@@ -44,10 +44,8 @@ const GROUP_LABELS: Record<PaletteItem['group'], string> = {
 const KBD_CLASS =
   'inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 px-1 text-[10px] font-semibold text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400'
 
-const shortcutLabel =
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform)
-    ? '⌘K'
-    : 'Ctrl K'
+// Default to the non-Mac label so SSR and the first client render match.
+const shortcutLabel = ref('Ctrl K')
 
 const { products, isLoading, loadProducts } = useMarketplace()
 
@@ -495,6 +493,7 @@ watch(isCommandPaletteOpen, async (open) => {
 })
 
 onMounted(() => {
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform)) shortcutLabel.value = '⌘K'
   window.addEventListener('keydown', onGlobalKeydown, true)
   // Keep the palette catalog complete even on 404/detail views where the
   // homepage product grid isn't mounted.

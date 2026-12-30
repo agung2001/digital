@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { isCommandPaletteOpen } from '@/state'
-import { handleInternalClick } from '@/lib/router'
+import { currentPath, currentSearch, handleInternalClick } from '@/lib/router'
 
-const requestedPath = computed(() => {
-  const path = window.location.pathname
-  const search = window.location.search
-  return `${path}${search}` || '/'
+// The static 404 page is shared by every unknown URL, so render a neutral path
+// on the server/first paint and fill in the real path after mount.
+const isMounted = ref(false)
+const requestedPath = computed(() =>
+  isMounted.value ? `${currentPath.value}${currentSearch.value}` || '/' : '/',
+)
+
+// Default to the non-Mac label so SSR and the first client render match.
+const searchShortcut = ref('Ctrl K')
+
+onMounted(() => {
+  isMounted.value = true
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform)) searchShortcut.value = '⌘K'
 })
-
-const searchShortcut =
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform)
-    ? '⌘K'
-    : 'Ctrl K'
 
 const openSearch = () => {
   isCommandPaletteOpen.value = true

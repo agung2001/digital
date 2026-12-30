@@ -7,10 +7,8 @@ import { handleInternalClick } from '@/lib/router'
 const isScrolled = ref(false)
 const isDark = ref(false)
 
-const searchShortcut =
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform)
-    ? '⌘K'
-    : 'Ctrl K'
+// Default to the non-Mac label so SSR and the first client render match.
+const searchShortcut = ref('Ctrl K')
 
 const openSearch = () => {
   isCommandPaletteOpen.value = true
@@ -36,6 +34,7 @@ const toggleTheme = () => {
 }
 
 onMounted(() => {
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform)) searchShortcut.value = '⌘K'
   window.addEventListener('scroll', handleScroll, { passive: true })
   const savedTheme = localStorage.getItem('theme')
   if (

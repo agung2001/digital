@@ -8,14 +8,15 @@ import { useMarketplace } from '@/composables/useMarketplace'
 import { trackEvent } from '@/lib/analytics'
 import { getPaginationItems, type PaginationItem } from '@/lib/productFilters'
 import { productCheckoutUrl } from '@/lib/checkout'
+import { KREASI_AI_FAQ, KREASI_AI_PRICING } from '@/lib/kreasiAi'
 import type { Product as ProductModel } from '@/types'
 
 const props = defineProps<{ product: ProductModel }>()
 
-const PRICE = 'Rp399.000'
-const ORIGINAL_PRICE = 'Rp1.793.000'
-const SAVINGS = 'Rp1.394.000'
-const DISCOUNT = '78%'
+const PRICE = KREASI_AI_PRICING.displayPrice
+const ORIGINAL_PRICE = KREASI_AI_PRICING.displayOriginalPrice
+const SAVINGS = KREASI_AI_PRICING.displaySavings
+const DISCOUNT = KREASI_AI_PRICING.discount
 
 const checkoutUrl = computed(() => productCheckoutUrl(props.product.url))
 
@@ -473,32 +474,7 @@ const ctaParticles = [
   { left: '34%', top: '82%', width: '5px', height: '5px', animationDelay: '-1s', animationDuration: '7s' },
 ]
 
-const faqItems = [
-  {
-    q: 'Gue gaptek & gak bisa coding, apa bisa ikutan?',
-    a: 'Bisa banget. Kelas ini dirancang buat pemula: gak perlu skill coding atau desain. Materi runtut dari nol, prompt tinggal copy-paste, dan lo diajarin sampai bisa lewat komunitas.',
-  },
-  {
-    q: 'Apa bedanya Kreasi AI sama kursus AI lain?',
-    a: 'Lo gak cuma dapet teori. Ada 5 modul inti (Pengenalan → Pengantar → Generasi Teks → Generasi Gambar → Intermediate), 7.500+ prompt, 6.000+ aset visual, plus 23 modul aset siap pakai yang bisa langsung lo gunakan.',
-  },
-  {
-    q: 'Secara detail, materi kursusnya apa aja?',
-    a: 'Modul 0–1: fondasi AI, AI Recap 2025, riset model (LMArena, Artificial Analysis, HuggingFace), profesi & studi kasus AI. Modul 2: Prompt Engineering + PET, Prompting Framework, konten IG/X/YouTube, AI Chatbot, dan AI Riset pakai NotebookLM & Recall.ai. Modul 3: T2I, Image Prompt & JSON Prompting, Image Reference, I2I, I2T, Image Merging, 3.000+ gambar & 300+ art style, 3D, iklan, fashion, AI Avatar & Influencer, anti AI Slop. Modul 4: AI Prototype Platform & Google AI Studio.',
-  },
-  {
-    q: 'Berapa lama aksesnya?',
-    a: 'Akses selamanya setelah pembayaran, termasuk update modul baru di ekosistem Kreasi AI.',
-  },
-  {
-    q: 'Bagaimana cara mengakses materinya?',
-    a: 'Akses instan setelah pembayaran. Semua materi, prompt, dan aset bisa langsung diunduh atau dibuka dari folder ekosistem.',
-  },
-  {
-    q: 'Materinya basi gak kalau AI-nya update?',
-    a: 'Anti-basi. Trik, tools, dan prompt terbaru terus di-update lewat komunitas biar lo gak ketinggalan tren.',
-  },
-]
+const faqItems = KREASI_AI_FAQ
 
 const openFaq = ref<number | null>(0)
 const toggleFaq = (index: number) => {
@@ -1523,11 +1499,8 @@ onUnmounted(() => {
 }
 
 .video-reveal.reveal {
-  opacity: 0;
   transform: translateY(24px) scale(0.985);
-  transition:
-    opacity 0.5s ease-out,
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .video-reveal.reveal-visible {
@@ -1537,11 +1510,8 @@ onUnmounted(() => {
 }
 
 .reveal {
-  opacity: 0;
   transform: translateY(10px);
-  transition:
-    opacity 0.45s ease-out,
-    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-visible {

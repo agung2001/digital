@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted } from 'vue'
 import AppIcon from './AppIcon.vue'
 import NotFound from './NotFound.vue'
-import KreasiAiLanding from './KreasiAiLanding.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
 import { handleInternalClick } from '@/lib/router'
-import { productPath, resolveProductBySlug } from '@/lib/productRoute'
+import { resolveProductBySlug } from '@/lib/productRoute'
 import { isHardcodedProduct } from '@/lib/productLinks'
-import { applyNotFoundMeta, applyPageMeta } from '@/lib/meta'
+
+// The landing page is large and only used on this route; load it on demand so
+// the homepage bundle stays lean.
+const KreasiAiLanding = defineAsyncComponent(() => import('./KreasiAiLanding.vue'))
 
 const props = defineProps<{ slug: string }>()
 
@@ -19,38 +21,6 @@ const landingProduct = computed(() => {
   const product = resolveProductBySlug(products.value, props.slug)
   return product && isHardcodedProduct(product) ? product : undefined
 })
-
-const requestedPath = computed(() => `/product/${props.slug}`)
-
-watch(
-  () => [landingProduct.value, isLoading.value, loadError.value] as const,
-  ([current, loading]) => {
-    if (current) {
-      applyPageMeta({
-        title:
-          'Kreasi AI: Cuan Gila-Gilaan dari Konten, Iklan & Avatar AI | Agung Sundoro Digital',
-        description:
-          'Kelas AI lengkap dari nol sampai mahir: 5 modul inti, 211 materi, 7.500+ prompt, 6.000+ aset visual, dan 23 modul aset siap pakai. Hemat 78% — Rp399.000 dari Rp1.793.000.',
-        robots: 'index, follow',
-        path: productPath(current),
-        image: current.coverImage || undefined,
-      })
-      return
-    }
-
-    if (loading) {
-      applyPageMeta({
-        title: 'Memuat Produk... | Agung Sundoro Digital',
-        robots: 'noindex, follow',
-        path: requestedPath.value,
-      })
-      return
-    }
-
-    applyNotFoundMeta(requestedPath.value)
-  },
-  { immediate: true },
-)
 
 onMounted(() => {
   loadProducts()

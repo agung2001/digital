@@ -4,9 +4,29 @@ import { nextTick, ref } from 'vue'
 
 const normalizePath = (pathname: string) => pathname.replace(/\/+$/, '') || '/'
 
-export const currentPath = ref(normalizePath(window.location.pathname))
-export const currentSearch = ref(window.location.search)
-export const currentHash = ref(window.location.hash)
+const initialLocation = () => {
+  if (typeof window === 'undefined') {
+    return { pathname: '/', search: '', hash: '' }
+  }
+  return {
+    pathname: window.location.pathname,
+    search: window.location.search,
+    hash: window.location.hash,
+  }
+}
+
+const initial = initialLocation()
+
+export const currentPath = ref(normalizePath(initial.pathname))
+export const currentSearch = ref(initial.search)
+export const currentHash = ref(initial.hash)
+
+/** Set the route before server-side rendering (no-op on the client). */
+export function setCurrentPath(pathname: string, search = '', hash = ''): void {
+  currentPath.value = normalizePath(pathname)
+  currentSearch.value = search
+  currentHash.value = hash
+}
 
 const syncFromLocation = () => {
   currentPath.value = normalizePath(window.location.pathname)
@@ -38,6 +58,7 @@ const saveCurrentScroll = () => {
 }
 
 export function navigate(to: string, options: { replace?: boolean } = {}): void {
+  if (typeof window === 'undefined') return
   const url = new URL(to, window.location.origin)
   const target = `${normalizePath(url.pathname)}${url.search}${url.hash}`
 
@@ -68,6 +89,7 @@ export function navigate(to: string, options: { replace?: boolean } = {}): void 
  * (open in a new tab, copy link, etc.).
  */
 export function handleInternalClick(event: MouseEvent, to: string): void {
+  if (typeof window === 'undefined') return
   if (event.defaultPrevented || event.button !== 0) return
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 

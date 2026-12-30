@@ -8,6 +8,7 @@ const notification = ref('')
 const isLoading = ref(true)
 const loadError = ref<string | null>(null)
 let fetchPromise: Promise<void> | null = null
+let hasHydratedData = false
 
 const toStats = (composition: MarketplaceData['composition']): MarketplaceStats => ({
   image: typeof composition?.image === 'number' ? composition.image : 0,
@@ -16,13 +17,37 @@ const toStats = (composition: MarketplaceData['composition']): MarketplaceStats 
   application: typeof composition?.application === 'number' ? composition.application : 0,
 })
 
+const applyMarketplaceData = (data: MarketplaceData): void => {
+  products.value = Array.isArray(data.products) ? data.products : []
+  setProductCatalog(products.value)
+  notification.value = typeof data.notification === 'string' ? data.notification : ''
+  if (data.composition) {
+    stats.value = toStats(data.composition)
+  }
+}
+
+/**
+ * Seed the store synchronously (used during SSR and client hydration from the
+ * data embedded in the prerendered HTML) so the first render matches the markup.
+ */
+export function hydrateMarketplace(data: MarketplaceData): void {
+  applyMarketplaceData(data)
+  isLoading.value = false
+  loadError.value = null
+  hasHydratedData = true
+}
+
 const loadProducts = async (): Promise<void> => {
   if (fetchPromise) return fetchPromise
 
   const promise = (async () => {
     try {
-      isLoading.value = true
-      loadError.value = null
+      // When the page was prerendered with embedded data, refresh silently in
+      // the background instead of flashing a loading skeleton over content.
+      if (!hasHydratedData) {
+        isLoading.value = true
+        loadError.value = null
+      }
 
       const res = await fetch('/marketplace.json')
 
@@ -31,15 +56,14 @@ const loadProducts = async (): Promise<void> => {
       }
 
       const data = (await res.json()) as MarketplaceData
-      products.value = Array.isArray(data.products) ? data.products : []
-      setProductCatalog(products.value)
-      notification.value = typeof data.notification === 'string' ? data.notification : ''
-      if (data.composition) {
-        stats.value = toStats(data.composition)
-      }
+      applyMarketplaceData(data)
+      hasHydratedData = true
     } catch (err) {
-      loadError.value = err instanceof Error ? err.message : String(err)
-      products.value = []
+      // Keep prerendered/hydrated content if a background refresh fails.
+      if (!hasHydratedData) {
+        loadError.value = err instanceof Error ? err.message : String(err)
+        products.value = []
+      }
     } finally {
       isLoading.value = false
     }

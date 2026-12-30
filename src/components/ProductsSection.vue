@@ -156,6 +156,24 @@ const goToPage = (item: PaginationItem) => {
   if (typeof item === 'number') currentPage.value = item
 }
 
+// Real links keep paginated catalog pages crawlable while preserving SPA nav.
+const pageHref = (page: number): string => {
+  const params = new URLSearchParams()
+  if (searchQuery.value) params.set('s', searchQuery.value)
+  if (sortBy.value !== 'alphabet') params.set('sort', sortBy.value)
+  if (selectedStage.value !== 'all') params.set('stage', selectedStage.value)
+  if (page > 1) params.set('page', String(page))
+  const query = params.toString()
+  return query ? `/?${query}` : '/'
+}
+
+const handlePageClick = (event: MouseEvent, item: PaginationItem) => {
+  if (typeof item !== 'number') return
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  goToPage(item)
+}
+
 // Keep the current page within bounds when filters/URL/loading change the total.
 watch(totalPages, (pages) => {
   if (pages > 0 && currentPage.value > pages) {
@@ -204,11 +222,18 @@ onUnmounted(() => {
 <template>
   <section id="products" class="relative pb-16">
     <div class="mx-auto max-w-6xl px-4">
-      <div
-        class="mb-6"
-        :class="isMounted ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
-        style="transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s"
-      >
+      <div class="mb-6">
+        <div class="mb-8 text-center">
+          <h2
+            class="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl"
+          >
+            Katalog Produk Digital &amp; AI Tools
+          </h2>
+          <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
+            Jelajahi koleksi produk digital premium: template siap pakai, prompt AI, tools
+            otomatis, dan kelas praktis untuk kreator dan bisnis.
+          </p>
+        </div>
         <div class="relative w-full flex flex-col sm:flex-row gap-3">
           <!-- Search Field Glass -->
           <div class="relative flex-1 group">
@@ -440,20 +465,21 @@ onUnmounted(() => {
                   aria-hidden="true"
                   >…</span
                 >
-                <button
+                <a
                   v-else
-                  @click="goToPage(item)"
+                  :href="pageHref(item)"
                   :aria-label="`Halaman ${item}`"
                   :aria-current="currentPage === item ? 'page' : undefined"
-                  class="w-10 h-10 rounded-xl text-sm font-bold transition-all cursor-pointer"
+                  class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold transition-all cursor-pointer"
                   :class="
                     currentPage === item
                       ? 'bg-teal-500 text-white shadow-lg shadow-teal-500/20'
                       : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                   "
+                  @click="handlePageClick($event, item)"
                 >
                   {{ item }}
-                </button>
+                </a>
               </template>
             </div>
 

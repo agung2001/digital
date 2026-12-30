@@ -9,8 +9,13 @@ Digital products marketplace showcasing courses and digital products by Agung Su
 
 ## Production
 
-1. Run `pnpm run build` to build the project.
-2. Run `pnpm run start` to start the PM2 server on port 1012.
+1. Run `pnpm run build` — type-checks, builds the client + SSR bundles, then prerenders the indexable routes (`/`, hard-coded product landing pages, `404.html`) and regenerates `sitemap.xml` into `dist/`.
+2. Run `pnpm run start` to start the PM2 production server (`server.mjs`) on port 1012.
+   - Serves prerendered HTML with per-route meta/JSON-LD.
+   - Returns a real HTTP 404 for unknown paths.
+   - Long-lived immutable caching for hashed `/assets/*`.
+
+Use `pnpm run serve` to run `server.mjs` directly without PM2, or `pnpm run preview` for Vite's preview server.
 
 ## PM2 Commands
 

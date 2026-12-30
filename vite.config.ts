@@ -3,7 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [vue()],
   resolve: {
     alias: {
@@ -32,9 +32,10 @@ export default defineConfig({
         // Split the framework into a long-lived vendor chunk so app-only changes
         // don't invalidate the cached Vue runtime on every deploy.
         manualChunks(id) {
+          if (isSsrBuild) return
           if (id.includes('node_modules')) return 'vendor'
         },
       },
     },
   },
-})
+}))

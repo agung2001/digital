@@ -13,9 +13,10 @@ import ProductDetail from '@/components/ProductDetail.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
 import { currentPath } from '@/lib/router'
 import { parseProductPath } from '@/lib/productRoute'
-import { applyHomeMeta, applyNotFoundMeta } from '@/lib/meta'
+import { applySeo } from '@/lib/meta'
+import { routeSeo } from '@/lib/seo'
 
-const { notification } = useMarketplace()
+const { notification, products, isLoading } = useMarketplace()
 
 // Client-side routes: `/` (home), `/product/<slug>`, anything else → 404.
 const isHome = computed(() => currentPath.value === '/' || currentPath.value === '/index.html')
@@ -34,14 +35,11 @@ const isKreasiAiLanding = computed(() => {
   )
 })
 
+// Keep document title/description/canonical/JSON-LD in sync with the route.
 watch(
-  [isHome, isNotFound],
-  ([home, notFound]) => {
-    if (notFound) {
-      applyNotFoundMeta(currentPath.value)
-      return
-    }
-    if (home) applyHomeMeta()
+  [currentPath, products, isLoading],
+  ([path, catalog, loading]) => {
+    applySeo(routeSeo(path, catalog, loading))
   },
   { immediate: true },
 )
@@ -101,6 +99,8 @@ const stopHomeAnimation = () => {
 }
 
 const startHomeAnimation = () => {
+  // Never schedule timers during SSR/prerender (they would keep Node alive).
+  if (typeof window === 'undefined') return
   stopHomeAnimation()
   mountTimeout = setTimeout(() => {
     isMounted.value = true

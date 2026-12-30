@@ -2,8 +2,11 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/img/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14b8a6" />
+    <link rel="icon" href="/img/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
 
     <!-- Apply the saved/system theme before first paint to avoid a light flash (FOUC). -->
     <script>
@@ -19,55 +22,88 @@
         }
       })()
     </script>
-    
-    <!-- Meta SEO Dasar -->
-    <title>Agung Sundoro Digital | Kelas & Aset Digital Premium</title>
-    <meta name="description" content="Belajar ternak aset digital, bangun AI agent mandiri, dan kuasai strategi ngonten dan marketing bisnis Anda di sini." />
-    <meta name="keywords" content="Agung Sundoro, produk digital, template Google Sheets, tools developer, software engineer Indonesia, digital creator" />
-    <meta name="author" content="Agung Sundoro" />
+
+    <!--seo:start-->
+    <title>Agung Sundoro Digital | Kelas &amp; Aset Digital Premium</title>
+    <meta
+      name="description"
+      content="Belajar ternak aset digital, bangun AI agent mandiri, dan kuasai strategi ngonten &amp; marketing bisnis Anda dengan AI."
+    />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://digital.agungsundoro.com" />
-
-    <!-- Open Graph / Facebook -->
+    <link rel="canonical" href="https://digital.agungsundoro.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://digital.agungsundoro.com" />
-    <meta property="og:title" content="Agung Sundoro Digital | Kelas & Aset Digital Premium" />
-    <meta property="og:description" content="Belajar ternak aset digital, bangun AI agent mandiri, dan kuasai strategi ngonten dan marketing bisnis Anda di sini." />
-    <meta property="og:image" content="https://agungsundoro.com/img/avatar.jpg" />
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary" />
-    <meta property="twitter:url" content="https://digital.agungsundoro.com" />
-    <meta property="twitter:title" content="Agung Sundoro Digital | Kelas & Aset Digital Premium" />
-    <meta property="twitter:description" content="Belajar ternak aset digital, bangun AI agent mandiri, dan kuasai strategi ngonten dan marketing bisnis Anda di sini." />
-    <meta property="twitter:image" content="https://agungsundoro.com/img/avatar.jpg" />
-
-    <!-- Schema.org JSON-LD -->
-    <script type="application/ld+json">
+    <meta property="og:site_name" content="Agung Sundoro Digital" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content="Agung Sundoro Digital | Kelas &amp; Aset Digital Premium" />
+    <meta
+      property="og:description"
+      content="Belajar ternak aset digital, bangun AI agent mandiri, dan kuasai strategi ngonten &amp; marketing bisnis Anda dengan AI."
+    />
+    <meta property="og:image" content="https://digital.agungsundoro.com/img/og-image.jpg" />
+    <meta
+      property="og:image:alt"
+      content="Agung Sundoro Digital — Kelas &amp; Aset Digital Premium"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://digital.agungsundoro.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Agung Sundoro Digital | Kelas &amp; Aset Digital Premium" />
+    <meta
+      name="twitter:description"
+      content="Belajar ternak aset digital, bangun AI agent mandiri, dan kuasai strategi ngonten &amp; marketing bisnis Anda dengan AI."
+    />
+    <meta name="twitter:image" content="https://digital.agungsundoro.com/img/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Agung Sundoro Digital — Kelas &amp; Aset Digital Premium"
+    />
+    <script type="application/ld+json" id="page-jsonld">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Agung Sundoro Digital",
-        "url": "https://digital.agungsundoro.com",
-        "author": {
-          "@type": "Person",
-          "name": "Agung Sundoro",
-          "url": "https://agungsundoro.com"
-        },
-        "description": "Belajar ternak aset digital, bangun AI agent mandiri, dan kuasai strategi ngonten dan marketing bisnis Anda di sini."
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://digital.agungsundoro.com/#website",
+            "url": "https://digital.agungsundoro.com/",
+            "name": "Agung Sundoro Digital",
+            "description": "Belajar ternak aset digital, bangun AI agent mandiri, dan kuasai strategi ngonten & marketing bisnis Anda dengan AI.",
+            "inLanguage": "id-ID",
+            "publisher": { "@id": "https://digital.agungsundoro.com/#person" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://digital.agungsundoro.com/?s={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://digital.agungsundoro.com/#person",
+            "name": "Agung Sundoro",
+            "url": "https://agungsundoro.com",
+            "jobTitle": "Software Engineer & Digital Product Maker",
+            "image": "https://digital.agungsundoro.com/img/avatar.webp"
+          }
+        ]
       }
     </script>
-    
+    <!--seo:end-->
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-DZNKM3Z835"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+      window.dataLayer = window.dataLayer || []
+      function gtag() {
+        dataLayer.push(arguments)
+      }
+      gtag('js', new Date())
 
-      gtag('config', 'G-DZNKM3Z835');
+      gtag('config', 'G-DZNKM3Z835')
     </script>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Non-blocking font load: fetch as print, swap to all once ready (display=swap avoids FOIT) -->
@@ -85,10 +121,12 @@
     </noscript>
 
     <link rel="preconnect" href="https://cdn.lynkid.my.id" />
-
+    <link rel="preconnect" href="https://cfcdn.my.id" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><!--app-html--></div>
+    <!--app-data-->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
