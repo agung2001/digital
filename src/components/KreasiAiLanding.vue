@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, type Directive } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, type Directive } from 'vue'
 import AppIcon from './AppIcon.vue'
 import AnimatedNumber from './AnimatedNumber.vue'
 import VideoFacade from './VideoFacade.vue'
@@ -8,6 +8,7 @@ import Product from './Product.vue'
 import ToolsMarquee from './ToolsMarquee.vue'
 import { useMarketplace } from '@/composables/useMarketplace'
 import { trackEvent } from '@/lib/analytics'
+import { getPaginationItems, type PaginationItem } from '@/lib/productFilters'
 import type { Product as ProductModel } from '@/types'
 
 const props = defineProps<{ product: ProductModel }>()
@@ -28,6 +29,8 @@ const trackCta = () => {
     items: [{ item_id: props.product.uuid, item_name: props.product.title }],
   })
 }
+
+const COURSE_VIDEO_ID = 'yZGCw34fC3Y'
 
 const scrollToId = (id: string) => {
   const el = document.getElementById(id)
@@ -166,7 +169,9 @@ const vReveal: Directive<HTMLElement, number | undefined> = {
       return
     }
     el.classList.add('reveal')
-    if (binding.value) el.style.transitionDelay = `${binding.value}ms`
+    // Cap the stagger so grids never feel like they are loading one by one.
+    const delay = Math.min(binding.value ?? 0, 120)
+    if (delay > 0) el.style.transitionDelay = `${delay}ms`
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -176,7 +181,7 @@ const vReveal: Directive<HTMLElement, number | undefined> = {
           }
         })
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.05, rootMargin: '0px 0px -16px 0px' },
     )
     observer.observe(el)
     revealObservers.set(el, observer)
@@ -285,29 +290,6 @@ const pillars = [
     desc: 'Poster makanan/minuman/properti, 6 jenis logo AI, 392 AI Avatar, 240+ outfit fashion, 217 Pahlawan 3D Pixar, 150.000+ stock photo, 50.000+ font, 60.000+ template logo, 500+ template Canva, sampai 1.000+ artwork 8K.',
     tile: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
     badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
-  },
-]
-
-const galleryImages = [
-  {
-    src: '/img/kreasi-ai/cover.webp',
-    label: 'Cover Kreasi AI',
-    caption: 'Satu ekosistem untuk teks, gambar, iklan, dan avatar AI.',
-  },
-  {
-    src: '/img/kreasi-ai/benefits.webp',
-    label: 'Apa yang Kamu Dapatkan',
-    caption: 'Enam pilar utama: fondasi, teks, gambar, prototyping, vault, dan 23 modul aset.',
-  },
-  {
-    src: '/img/kreasi-ai/value.webp',
-    label: '23 Modul Aset Siap Pakai',
-    caption: 'Poster, logo, avatar, fashion, sampai aset desain & template.',
-  },
-  {
-    src: '/img/kreasi-ai/faq.webp',
-    label: 'Jago Iklan & Branding',
-    caption: 'Dari prompt jadi materi iklan dan branding yang siap dipakai.',
   },
 ]
 
@@ -497,6 +479,42 @@ const countForCategory = (category: (typeof assetCategories)[number]) =>
     ? publicAssets.value.length
     : publicAssets.value.filter((asset) => asset.category === category).length
 
+// Paginate the asset vault so only a small batch of cards/images mounts at once.
+const ASSET_PAGE_SIZE = 8
+const assetPage = ref(1)
+const assetTotalPages = computed(() => Math.ceil(filteredAssets.value.length / ASSET_PAGE_SIZE))
+const assetPaginationItems = computed(() =>
+  getPaginationItems(assetPage.value, assetTotalPages.value),
+)
+const paginatedAssets = computed(() => {
+  const start = (assetPage.value - 1) * ASSET_PAGE_SIZE
+  return filteredAssets.value.slice(start, start + ASSET_PAGE_SIZE)
+})
+const assetRangeStart = computed(() =>
+  filteredAssets.value.length === 0 ? 0 : (assetPage.value - 1) * ASSET_PAGE_SIZE + 1,
+)
+const assetRangeEnd = computed(() =>
+  Math.min(assetPage.value * ASSET_PAGE_SIZE, filteredAssets.value.length),
+)
+
+watch([assetFilter, assetQuery], () => {
+  assetPage.value = 1
+})
+
+watch(assetTotalPages, (pages) => {
+  if (pages > 0 && assetPage.value > pages) {
+    assetPage.value = pages
+  } else if (pages === 0 && assetPage.value !== 1) {
+    assetPage.value = 1
+  }
+})
+
+const goToAssetPage = (item: PaginationItem) => {
+  if (typeof item !== 'number' || item === assetPage.value) return
+  assetPage.value = item
+  nextTick(() => scrollToId('aset-grid'))
+}
+
 const benefits = [
   {
     icon: 'users',
@@ -579,34 +597,6 @@ const toggleFaq = (index: number) => {
 }
 
 /* ------------------------------------------------------------------ */
-/* Gallery lightbox                                                    */
-/* ------------------------------------------------------------------ */
-
-const lightboxIndex = ref<number | null>(null)
-let priorOverflow = ''
-
-const openLightbox = (index: number) => {
-  if (lightboxIndex.value === null) priorOverflow = document.body.style.overflow
-  lightboxIndex.value = index
-  document.body.style.overflow = 'hidden'
-}
-
-const closeLightbox = () => {
-  lightboxIndex.value = null
-  document.body.style.overflow = priorOverflow
-}
-
-const stepLightbox = (delta: number) => {
-  if (lightboxIndex.value === null) return
-  const total = galleryImages.length
-  lightboxIndex.value = (lightboxIndex.value + delta + total) % total
-}
-
-const currentLightboxImage = computed(() =>
-  lightboxIndex.value === null ? null : (galleryImages[lightboxIndex.value] ?? null),
-)
-
-/* ------------------------------------------------------------------ */
 /* Scroll progress, sticky CTA, in-view counters                       */
 /* ------------------------------------------------------------------ */
 
@@ -638,23 +628,8 @@ const onScroll = () => {
   if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScroll)
 }
 
-const handleKeydown = (event: KeyboardEvent) => {
-  if (lightboxIndex.value === null) return
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    closeLightbox()
-  } else if (event.key === 'ArrowRight') {
-    event.preventDefault()
-    stepLightbox(1)
-  } else if (event.key === 'ArrowLeft') {
-    event.preventDefault()
-    stepLightbox(-1)
-  }
-}
-
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('keydown', handleKeydown)
   updateScroll()
 
   if (statsRef.value) {
@@ -687,12 +662,10 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
-  window.removeEventListener('keydown', handleKeydown)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
   if (heroRaf) cancelAnimationFrame(heroRaf)
   statsObserver?.disconnect()
   finalCtaObserver?.disconnect()
-  if (lightboxIndex.value !== null) document.body.style.overflow = priorOverflow
 })
 </script>
 
@@ -710,12 +683,22 @@ onUnmounted(() => {
     <section
       id="hero-kreasi"
       ref="heroRef"
-      class="relative isolate flex min-h-[calc(100vh-2rem)] items-center overflow-hidden pb-20 pt-32 sm:pb-24 sm:pt-36"
+      class="relative isolate overflow-hidden pb-16 pt-28 sm:pb-20 sm:pt-36"
       @pointermove="handleHeroMove"
       @pointerleave="resetHeroPointer"
     >
-      <!-- Interactive glass background -->
-      <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <!-- Subtle glow continuing behind the video stage -->
+      <div
+        class="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_65%_42%_at_50%_78%,rgba(20,184,166,0.12),transparent_72%)] dark:bg-[radial-gradient(ellipse_65%_42%_at_50%_78%,rgba(20,184,166,0.14),transparent_72%)]"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Interactive glass background for the headline stage. No overflow clip here so
+           the vortex/blobs fade out naturally instead of leaving a seam above the video. -->
+      <div
+        class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(100vh-4rem)]"
+        aria-hidden="true"
+      >
         <!-- Base tint -->
         <div
           class="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_36%,rgba(20,184,166,0.16),transparent_72%)] dark:bg-[radial-gradient(ellipse_75%_55%_at_50%_36%,rgba(20,184,166,0.2),transparent_72%)]"
@@ -843,23 +826,12 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Foreground: glass panel with headline -->
-      <div class="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6">
-        <div
-          class="vault-card-animate relative mx-auto max-w-4xl overflow-hidden rounded-[2.25rem] border border-white/55 bg-white/35 px-5 py-10 text-center shadow-[0_30px_90px_-30px_rgba(13,148,136,0.35),inset_0_1px_0_0_rgba(255,255,255,0.85)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.055] dark:shadow-[0_30px_90px_-30px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.12)] sm:rounded-[2.75rem] sm:px-10 sm:py-14"
-        >
-          <!-- Glass sheen -->
+      <!-- Foreground: centered headline stage, then the video revealed on scroll -->
+      <div class="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <!-- Headline stage -->
+        <div class="vault-card-animate mx-auto max-w-3xl text-center">
           <div
-            class="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/30"
-            aria-hidden="true"
-          ></div>
-          <div
-            class="pointer-events-none absolute -top-24 left-1/2 h-48 w-3/4 -translate-x-1/2 rounded-full bg-white/50 blur-3xl dark:bg-white/10"
-            aria-hidden="true"
-          ></div>
-
-          <div
-            class="relative inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/45 px-3.5 py-1.5 text-[11px] font-semibold text-zinc-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.07] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] sm:text-xs"
+            class="inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/30 px-3.5 py-1.5 text-[11px] font-semibold text-zinc-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] sm:text-xs"
           >
             <span class="relative flex h-2 w-2">
               <span
@@ -871,29 +843,31 @@ onUnmounted(() => {
           </div>
 
           <h1
-            class="relative mx-auto mt-7 max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-6xl lg:text-7xl"
+            class="mx-auto mt-6 max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-6xl lg:text-7xl"
           >
             Jadi
             <span
               class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-transparent"
               >AI Wizard</span
-            ><br class="hidden sm:block" />
+            >
+            <span class="inline-block">🧙</span><br class="hidden sm:block" />
             yang
             <span
               class="animate-gradient-shift bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent"
               >Panen Cuan</span
-            >.
+            >
+            <span class="inline-block">💰</span>.
           </h1>
 
           <p
-            class="relative mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-lg"
+            class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-lg"
           >
             Kuasai AI dari teks, gambar, iklan, sampai avatar — lewat 5 modul inti, 7.500+ prompt,
             dan 23 modul aset siap pakai. Diajarin sampai bisa.
           </p>
 
           <div
-            class="relative mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center"
+            class="mt-7 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center"
           >
             <a
               :href="checkoutUrl"
@@ -909,22 +883,20 @@ onUnmounted(() => {
                 class="rotate-180 text-xs transition-transform group-hover:translate-x-0.5"
               />
             </a>
-            <a
-              href="#kurikulum"
-              class="inline-flex items-center justify-center gap-2 rounded-full border border-white/60 bg-white/45 px-6 py-3.5 text-sm font-medium text-zinc-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500/40 hover:bg-white/70 hover:text-teal-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] dark:hover:border-teal-400/40 dark:hover:bg-white/[0.1] dark:hover:text-teal-300"
-              @click.prevent="scrollToId('kurikulum')"
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-white/55 bg-white/35 px-6 py-3.5 text-sm font-medium text-zinc-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500/40 hover:bg-white/60 hover:text-teal-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] dark:hover:border-teal-400/40 dark:hover:bg-white/[0.1] dark:hover:text-teal-300"
+              @click="scrollToId('video-vsl')"
             >
-              <span>Intip Kurikulum</span>
-              <AppIcon name="arrow-down" class="text-[11px]" />
-            </a>
+              <AppIcon name="play" class="text-[11px]" />
+              <span>Tonton Video Kelas</span>
+            </button>
           </div>
 
-          <!-- Offer strip -->
-          <div
-            class="relative mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl border border-white/55 bg-white/40 px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
-          >
+          <!-- Offer line blended into the background -->
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
             <span
-              class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-xl font-black tracking-tight text-transparent sm:text-2xl"
+              class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-2xl font-black tracking-tight text-transparent"
               >{{ PRICE }}</span
             >
             <span class="text-xs font-medium text-zinc-400 line-through dark:text-zinc-500">
@@ -941,7 +913,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Tools dock -->
-          <div class="relative mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
             <span
               class="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400"
               >Tools di kelas</span
@@ -950,10 +922,10 @@ onUnmounted(() => {
               <span
                 v-for="tool in heroTools"
                 :key="`dock-${tool.id}`"
-                class="group relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/60 bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_6px_18px_-8px_rgba(13,148,136,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:border-teal-500/40 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                class="group relative flex h-8 w-8 items-center justify-center rounded-[0.65rem] border border-white/55 bg-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_6px_18px_-8px_rgba(13,148,136,0.35)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:border-teal-500/40 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
                 :title="tool.label"
               >
-                <TheSvgIcon :name="tool.id" class="h-4 w-4" :class="tool.iconClass" />
+                <TheSvgIcon :name="tool.id" class="h-3.5 w-3.5" :class="tool.iconClass" />
                 <span
                   class="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-zinc-900/90 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover:-translate-y-0.5 group-hover:opacity-100 dark:bg-zinc-800/95"
                 >
@@ -962,6 +934,24 @@ onUnmounted(() => {
               </span>
             </div>
           </div>
+        </div>
+
+        <!-- Video stage: revealed on scroll -->
+        <div
+          id="video-vsl"
+          v-reveal
+          class="video-reveal relative mx-auto mt-12 w-full max-w-4xl scroll-mt-28 sm:mt-16"
+        >
+          <div
+            class="hero-video-aura pointer-events-none absolute -inset-5 -z-10 rounded-[2.6rem] opacity-70 blur-2xl"
+            aria-hidden="true"
+          ></div>
+
+          <VideoFacade
+            :video-id="COURSE_VIDEO_ID"
+            title="Video VSL Kreasi AI"
+            hide-labels
+          />
         </div>
       </div>
     </section>
@@ -1065,64 +1055,6 @@ onUnmounted(() => {
               {{ pillar.desc }}
             </p>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================== GALLERY ============================== -->
-    <section class="relative pb-16 sm:pb-24">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div v-reveal class="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2
-              class="text-lg font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-xl"
-            >
-              Intip poster &amp; isi Kreasi AI
-            </h2>
-            <p class="mt-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 sm:text-sm">
-              Klik gambar buat lihat versi besarnya.
-            </p>
-          </div>
-          <span
-            class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-600 dark:text-teal-400"
-          >
-            <AppIcon name="search" class="text-[10px]" />
-            Klik untuk zoom
-          </span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <button
-            v-for="(image, index) in galleryImages"
-            :key="image.src"
-            v-reveal="index * 70"
-            type="button"
-            class="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-teal-500/50 hover:shadow-xl hover:shadow-teal-500/10 dark:border-zinc-800/80 dark:bg-zinc-900"
-            :aria-label="`Lihat poster ${image.label}`"
-            @click="openLightbox(index)"
-          >
-            <span class="block aspect-square overflow-hidden">
-              <img
-                :src="image.src"
-                :alt="image.label"
-                loading="lazy"
-                decoding="async"
-                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            </span>
-            <span
-              class="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-zinc-950/85 via-zinc-950/35 to-transparent p-3 pt-10"
-            >
-              <span class="text-[11px] font-semibold leading-snug text-white sm:text-xs">
-                {{ image.label }}
-              </span>
-              <span
-                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100"
-              >
-                <AppIcon name="search" class="text-[10px]" />
-              </span>
-            </span>
-          </button>
         </div>
       </div>
     </section>
@@ -1318,18 +1250,23 @@ onUnmounted(() => {
         </div>
 
         <div class="mt-3 text-center text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
-          Menampilkan {{ filteredAssets.length }} dari {{ publicAssets.length }} produk aset publik
+          <template v-if="filteredAssets.length">
+            Menampilkan {{ assetRangeStart }}–{{ assetRangeEnd }} dari {{ filteredAssets.length }}
+            produk aset publik
+          </template>
+          <template v-else> 0 produk aset publik </template>
           · {{ publicAssets.length }} dari 23 modul aset sudah public
         </div>
 
         <!-- Asset products grid (public marketplace products only) -->
         <TransitionGroup
           v-if="filteredAssets.length"
+          id="aset-grid"
           name="asset"
           tag="div"
-          class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+          class="mt-6 grid scroll-mt-28 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
         >
-          <div v-for="item in filteredAssets" :key="item.product.uuid" class="relative h-full">
+          <div v-for="item in paginatedAssets" :key="item.product.uuid" class="relative h-full">
             <div
               class="pointer-events-none absolute -top-2.5 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/60 bg-white/90 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-zinc-600 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/90 dark:text-zinc-300"
             >
@@ -1362,6 +1299,57 @@ onUnmounted(() => {
             Reset filter
           </button>
         </div>
+
+        <!-- Asset pagination -->
+        <nav
+          v-if="assetTotalPages > 1"
+          class="mt-10 flex flex-wrap items-center justify-center gap-2"
+          aria-label="Navigasi halaman modul aset"
+        >
+          <button
+            type="button"
+            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-zinc-200/80 bg-white/70 text-zinc-600 shadow-sm backdrop-blur-md transition-all hover:border-teal-500/40 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-zinc-200/80 disabled:hover:text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-teal-400/40 dark:hover:text-teal-300"
+            :disabled="assetPage === 1"
+            aria-label="Halaman sebelumnya"
+            @click="goToAssetPage(assetPage - 1)"
+          >
+            <AppIcon name="chevron-right" class="rotate-180 text-xs" />
+          </button>
+
+          <template v-for="(item, index) in assetPaginationItems" :key="index">
+            <span
+              v-if="item === 'ellipsis'"
+              class="flex h-10 w-10 select-none items-center justify-center text-sm font-bold text-zinc-400"
+              aria-hidden="true"
+              >…</span
+            >
+            <button
+              v-else
+              type="button"
+              class="h-10 w-10 cursor-pointer rounded-xl text-sm font-bold transition-all"
+              :class="
+                assetPage === item
+                  ? 'bg-gradient-to-r from-teal-500 to-cyan-600 text-white shadow-lg shadow-teal-500/25'
+                  : 'border border-zinc-200/80 bg-white/70 text-zinc-600 backdrop-blur-md hover:border-teal-500/40 hover:text-teal-700 dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-teal-400/40 dark:hover:text-teal-300'
+              "
+              :aria-label="`Halaman ${item}`"
+              :aria-current="assetPage === item ? 'page' : undefined"
+              @click="goToAssetPage(item)"
+            >
+              {{ item }}
+            </button>
+          </template>
+
+          <button
+            type="button"
+            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-zinc-200/80 bg-white/70 text-zinc-600 shadow-sm backdrop-blur-md transition-all hover:border-teal-500/40 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-zinc-200/80 disabled:hover:text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-teal-400/40 dark:hover:text-teal-300"
+            :disabled="assetPage === assetTotalPages"
+            aria-label="Halaman berikutnya"
+            @click="goToAssetPage(assetPage + 1)"
+          >
+            <AppIcon name="chevron-right" class="text-xs" />
+          </button>
+        </nav>
       </div>
     </section>
 
@@ -1899,60 +1887,6 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <!-- ============================== LIGHTBOX ============================== -->
-    <Teleport to="body">
-      <Transition name="lightbox">
-        <div
-          v-if="currentLightboxImage"
-          class="fixed inset-0 z-[110] flex items-center justify-center bg-zinc-950/85 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Galeri poster Kreasi AI"
-          @click.self="closeLightbox"
-        >
-          <button
-            type="button"
-            class="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6 sm:top-6"
-            aria-label="Tutup galeri"
-            @click="closeLightbox"
-          >
-            <AppIcon name="xmark" class="text-sm" />
-          </button>
-
-          <button
-            type="button"
-            class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 sm:left-6 sm:h-12 sm:w-12"
-            aria-label="Poster sebelumnya"
-            @click="stepLightbox(-1)"
-          >
-            <AppIcon name="chevron-right" class="rotate-180 text-sm" />
-          </button>
-          <button
-            type="button"
-            class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6 sm:h-12 sm:w-12"
-            aria-label="Poster berikutnya"
-            @click="stepLightbox(1)"
-          >
-            <AppIcon name="chevron-right" class="text-sm" />
-          </button>
-
-          <figure class="flex max-h-full max-w-3xl flex-col items-center gap-3">
-            <img
-              :src="currentLightboxImage.src"
-              :alt="currentLightboxImage.label"
-              class="max-h-[72vh] w-auto max-w-full rounded-2xl border border-white/15 shadow-2xl"
-            />
-            <figcaption class="text-center">
-              <div class="text-sm font-bold text-white">{{ currentLightboxImage.label }}</div>
-              <div class="mt-1 text-xs text-zinc-300">{{ currentLightboxImage.caption }}</div>
-              <div class="mt-1.5 text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
-                {{ (lightboxIndex ?? 0) + 1 }} / {{ galleryImages.length }}
-              </div>
-            </figcaption>
-          </figure>
-        </div>
-      </Transition>
-    </Teleport>
   </div>
 </template>
 
@@ -1969,12 +1903,26 @@ onUnmounted(() => {
   appearance: none;
 }
 
+.video-reveal.reveal {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.video-reveal.reveal-visible {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(10px);
   transition:
-    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.45s ease-out,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-visible {
@@ -2033,25 +1981,22 @@ onUnmounted(() => {
   transform: translateY(20px);
 }
 
-/* Lightbox */
-.lightbox-enter-active,
-.lightbox-leave-active {
-  transition: opacity 0.25s ease;
+.hero-video-aura {
+  background: conic-gradient(
+    from 140deg,
+    rgba(45, 212, 191, 0.55),
+    rgba(56, 189, 248, 0.35),
+    rgba(251, 191, 36, 0.4),
+    rgba(129, 140, 248, 0.4),
+    rgba(45, 212, 191, 0.55)
+  );
+  animation: hero-video-aura-spin 18s linear infinite;
 }
 
-.lightbox-enter-active figure,
-.lightbox-leave-active figure {
-  transition: transform 0.25s ease;
-}
-
-.lightbox-enter-from,
-.lightbox-leave-to {
-  opacity: 0;
-}
-
-.lightbox-enter-from figure,
-.lightbox-leave-to figure {
-  transform: scale(0.96);
+@keyframes hero-video-aura-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .hero-spotlight {
@@ -2125,10 +2070,17 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .video-reveal.reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   .hero-vortex,
   .hero-ring-cw,
   .hero-ring-ccw,
-  .hero-orb-float {
+  .hero-orb-float,
+  .hero-video-aura {
     animation: none;
   }
 
@@ -2144,9 +2096,7 @@ onUnmounted(() => {
   .demo-result-enter-active,
   .demo-result-leave-active,
   .sticky-cta-enter-active,
-  .sticky-cta-leave-active,
-  .lightbox-enter-active,
-  .lightbox-leave-active {
+  .sticky-cta-leave-active {
     transition: none;
   }
 }

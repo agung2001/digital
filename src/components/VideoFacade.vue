@@ -7,6 +7,8 @@ const props = defineProps<{
   title: string
   /** Small label above the play button, e.g. "VSL" or "Kenalan". */
   eyebrow?: string
+  /** Hide the eyebrow and title labels over the poster. */
+  hideLabels?: boolean
 }>()
 
 const playing = ref(false)
@@ -59,17 +61,19 @@ const watch = () => {
             <AppIcon name="play" class="ml-1 text-xl sm:text-2xl" />
           </span>
         </span>
-        <span
-          v-if="eyebrow"
-          class="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur-md"
-        >
-          {{ eyebrow }}
-        </span>
-        <span
-          class="max-w-[85%] rounded-full border border-white/15 bg-zinc-950/50 px-4 py-1.5 text-xs font-medium backdrop-blur-md sm:text-sm"
-        >
-          {{ title }}
-        </span>
+        <template v-if="!hideLabels">
+          <span
+            v-if="eyebrow"
+            class="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur-md"
+          >
+            {{ eyebrow }}
+          </span>
+          <span
+            class="max-w-[85%] rounded-full border border-white/15 bg-zinc-950/50 px-4 py-1.5 text-xs font-medium backdrop-blur-md sm:text-sm"
+          >
+            {{ title }}
+          </span>
+        </template>
       </button>
     </template>
 

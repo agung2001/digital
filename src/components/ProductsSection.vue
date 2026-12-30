@@ -324,11 +324,23 @@ onUnmounted(() => {
       </div>
 
       <div class="relative min-h-[400px]">
-        <div v-if="isLoading" class="flex flex-col items-center justify-center min-h-[400px] p-8">
+        <div
+          v-if="isLoading"
+          class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          aria-busy="true"
+          aria-label="Memuat produk"
+        >
           <div
-            class="w-12 h-12 rounded-full border-2 border-zinc-200 dark:border-zinc-700 border-t-teal-500 animate-spin mb-4"
-          ></div>
-          <p class="text-sm text-zinc-500 dark:text-zinc-400">Memuat produk...</p>
+            v-for="index in 8"
+            :key="index"
+            class="overflow-hidden rounded-2xl border border-white/60 bg-white/40 backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/40"
+          >
+            <div class="skeleton-shimmer aspect-square w-full"></div>
+            <div class="space-y-3 p-4">
+              <div class="skeleton-shimmer h-4 w-3/4 rounded-full"></div>
+              <div class="skeleton-shimmer h-3 w-1/2 rounded-full"></div>
+            </div>
+          </div>
         </div>
 
         <div

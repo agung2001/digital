@@ -382,15 +382,15 @@ onUnmounted(() => {
         aria-label="Memuat produk"
       >
         <div
-          class="aspect-square w-full animate-pulse rounded-3xl border border-white/60 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/60"
+          class="skeleton-shimmer aspect-square w-full rounded-3xl border border-white/60 backdrop-blur-xl dark:border-white/10"
         ></div>
         <div class="space-y-5">
-          <div class="h-6 w-28 animate-pulse rounded-full bg-zinc-200/70 dark:bg-zinc-800/70"></div>
-          <div class="h-10 w-full animate-pulse rounded-xl bg-zinc-200/70 dark:bg-zinc-800/70"></div>
-          <div class="h-10 w-3/4 animate-pulse rounded-xl bg-zinc-200/70 dark:bg-zinc-800/70"></div>
-          <div class="h-16 w-full animate-pulse rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/70"></div>
-          <div class="h-52 w-full animate-pulse rounded-3xl bg-zinc-200/70 dark:bg-zinc-800/70"></div>
-          <div class="h-14 w-full animate-pulse rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/70"></div>
+          <div class="skeleton-shimmer h-6 w-28 rounded-full"></div>
+          <div class="skeleton-shimmer h-10 w-full rounded-xl"></div>
+          <div class="skeleton-shimmer h-10 w-3/4 rounded-xl"></div>
+          <div class="skeleton-shimmer h-16 w-full rounded-2xl"></div>
+          <div class="skeleton-shimmer h-52 w-full rounded-3xl"></div>
+          <div class="skeleton-shimmer h-14 w-full rounded-2xl"></div>
         </div>
       </div>
 

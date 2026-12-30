@@ -161,15 +161,12 @@ const handleBuyClick = () => {
             aria-hidden="true"
           />
           <div
-            class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
+            class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
             :class="isImageLoaded ? 'opacity-0' : 'opacity-100'"
             aria-hidden="true"
           >
-            <div
-              class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-200 via-zinc-100 to-zinc-200"
-              :class="isImageLoaded ? '' : 'animate-pulse'"
-            >
-              <AppIcon name="image" class="text-4xl text-zinc-300/90 dark:text-zinc-600/70" />
+            <div class="skeleton-shimmer absolute inset-0 flex items-center justify-center">
+              <AppIcon name="image" class="text-4xl text-zinc-400/60 dark:text-zinc-500/50" />
             </div>
           </div>
           <img
@@ -180,8 +177,8 @@ const handleBuyClick = () => {
             :loading="priority ? 'eager' : 'lazy'"
             :fetchpriority="priority ? 'high' : 'auto'"
             decoding="async"
-            class="relative w-full h-full object-cover transition-all duration-500 group-hover:scale-105 drop-shadow-md"
-            :class="isImageLoaded ? 'opacity-100' : 'opacity-0'"
+            class="relative h-full w-full object-cover drop-shadow-md transition-all duration-300 ease-out group-hover:scale-105"
+            :class="isImageLoaded ? 'scale-100 opacity-100' : 'scale-[1.02] opacity-0'"
             @load="handleImageLoad"
             @error="handleImageError"
           />
