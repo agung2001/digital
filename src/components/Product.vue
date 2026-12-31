@@ -24,13 +24,11 @@ const emit = defineEmits<{
 }>()
 
 const imageError = ref(false)
-const isImageLoaded = ref(false)
 
 watch(
   () => props.product.coverImage,
   () => {
     imageError.value = false
-    isImageLoaded.value = false
   },
 )
 
@@ -91,13 +89,8 @@ const actionButtonIcon = computed(() => {
   return isLeadMagnet.value ? 'download' : 'bag-shopping'
 })
 
-const handleImageLoad = () => {
-  isImageLoaded.value = true
-}
-
 const handleImageError = () => {
   imageError.value = true
-  isImageLoaded.value = false
 }
 
 const handleAffiliateClick = () => {
@@ -170,15 +163,6 @@ const handleBuyClick = (event: MouseEvent) => {
             class="absolute inset-0 bg-white/10 dark:bg-black/20 transition-opacity duration-500 group-hover:bg-transparent"
             aria-hidden="true"
           />
-          <div
-            class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
-            :class="isImageLoaded ? 'opacity-0' : 'opacity-100'"
-            aria-hidden="true"
-          >
-            <div class="skeleton-shimmer absolute inset-0 flex items-center justify-center">
-              <AppIcon name="image" class="text-4xl text-zinc-400/60 dark:text-zinc-500/50" />
-            </div>
-          </div>
           <img
             :src="product.coverImage"
             :alt="product.title"
@@ -187,9 +171,7 @@ const handleBuyClick = (event: MouseEvent) => {
             :loading="priority ? 'eager' : 'lazy'"
             :fetchpriority="priority ? 'high' : 'auto'"
             decoding="async"
-            class="relative h-full w-full object-cover drop-shadow-md transition-all duration-300 ease-out group-hover:scale-105"
-            :class="isImageLoaded ? 'scale-100 opacity-100' : 'scale-[1.02] opacity-0'"
-            @load="handleImageLoad"
+            class="relative h-full w-full object-cover drop-shadow-md transition-transform duration-300 ease-out group-hover:scale-105"
             @error="handleImageError"
           />
         </template>
