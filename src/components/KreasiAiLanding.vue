@@ -622,16 +622,17 @@ onUnmounted(() => {
           <h1
             class="mx-auto mt-6 max-w-4xl text-balance text-3xl font-extrabold leading-[1.08] tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl lg:text-6xl"
           >
+            ✨
             <span
               class="animate-gradient-shift bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 bg-clip-text text-transparent"
               >Kreasi AI</span
             >
-            :
+            🚀
             <span
               class="animate-gradient-shift bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent"
               >Cuan Gila-Gilaan</span
             >
-            dari Konten, Iklan, dan Avatar AI
+            dari Konten 🎬, Iklan 📣, dan Avatar AI 🤖
           </h1>
 
           <p
